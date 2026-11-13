@@ -1,0 +1,3 @@
+# PROMPT 04 — User, đăng ký, đăng nhập, phân quyền
+
+Đọc AGENTS.md và mã hiện hành. Thực hiện User CRUD quản trị phù hợp và auth: đăng ký/đăng nhập, password hashing Spring Security, JWT (mô tả và quản lý secret qua env), vai trò CUSTOMER/ADMIN, phân quyền API, xác thực input, response DTO không lộ password. Thiết kế refresh token hoặc phiên đăng nhập đơn giản phù hợp đồ án và giải thích ưu/nhược; không hardcode credentials. Bảo vệ chức năng admin, bảo vệ IDOR (user chỉ xem/sửa hồ sơ của mình), xử lý trùng email, test 401/403/validation và authorization. Chưa tích hợp email verification nếu chưa đến phase email. Cập nhật OpenAPI/docs và xác nhận test thật.

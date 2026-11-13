@@ -1,0 +1,3 @@
+# PROMPT 00 — Kiểm tra môi trường và workspace
+
+Bạn là AI coding agent trong VS Code. Đọc AGENTS.md và đề cương dự án nếu có trong docs/. Nhiệm vụ CHỈ là kiểm tra môi trường và workspace. Xác định đường dẫn root, các file đang tồn tại, trạng thái git, java -version, node -v, npm -v, docker --version, docker compose version, git --version và khả năng chạy Maven. Không thay đổi file và không cài đặt gì. Hãy trả về: (1) Bảng công cụ đã sẵn sàng/chưa sẵn sàng; (2) xung đột phiên bản; (3) các lệnh Windows PowerShell để khắc phục thiếu công cụ; (4) kế hoạch Phase 1; (5) rủi ro. Nếu lệnh không thể chạy, ghi rõ 'chưa kiểm chứng', tuyệt đối không đoán kết quả.

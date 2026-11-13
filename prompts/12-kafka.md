@@ -1,0 +1,3 @@
+# PROMPT 12 — Kafka Producer/Consumer
+
+Đọc AGENTS.md. Theo tuần 11: tích hợp Kafka cho order-created event, xử lý gửi email thông báo và ghi log nghiệp vụ; phân tách Producer/Consumer, event schema có eventId/version/occurredAt/orderId, consumer idempotent, retry và dead-letter phù hợp. Không publish sự kiện trước transaction DB commit gây sai lệch; đề xuất và triển khai outbox transactional nếu phạm vi cho phép, hoặc after-commit với giới hạn được ghi rõ và kế hoạch khắc phục. Không xử lý trừ kho hai lần ở consumer. docker compose Kafka theo image/version ổn định hiện có. Có test serialization, duplicate event, failure/retry. Docs và kết quả thực tế.

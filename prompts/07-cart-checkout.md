@@ -1,0 +1,3 @@
+# PROMPT 07 — Giỏ hàng, đặt hàng, transaction và tồn kho
+
+Đọc AGENTS.md và schema. Triển khai giỏ hàng của người dùng đã đăng nhập: add/update/remove/list; validate quantity và sản phẩm active. Checkout phải tính giá bằng DB server-side, dùng @Transactional, kiểm tra/trừ tồn kho concurrency-safe (optimistic locking hoặc atomic update có kiểm chứng), lưu orders/order_items, snapshot giá và thông tin cần thiết, rollback nếu thất bại; không trừ kho hai lần nếu request lặp, đề xuất idempotency key đơn giản; paymentMethod là COD/mock offline cho demo, tuyệt đối không tuyên bố đã thanh toán thật. Test cạnh tranh tồn kho, rollback, insufficient stock, order ownership, số tiền BigDecimal. Không Kafka/Email ở bước này. Cập nhật tài liệu.

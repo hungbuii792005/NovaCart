@@ -1,0 +1,3 @@
+# PROMPT 05 — Category/Product CRUD, JPA, phân trang, sắp xếp
+
+Đọc AGENTS.md và cấu trúc hiện tại. Làm Category/Product REST CRUD với DTO, Validation, admin-only write, public read, hình ảnh ở dạng URL hợp lệ (chưa triển khai upload). Tạo JpaRepository, ít nhất một truy vấn JPQL và một Native Query có lý do sử dụng và test; pageable + sort whitelist để tránh sort vào trường lạ; pagination response chuẩn (content,page,size,totalElements,totalPages,sort). Không lộ entity hoặc truy vấn nhạy cảm; xử lý product chưa có/slug trùng/giá âm/tồn kho âm; test controllers/services/repositories theo mức khả thi. Swagger và docs cập nhật. Chưa viết cart/order.

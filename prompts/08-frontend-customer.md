@@ -1,0 +1,3 @@
+# PROMPT 08 — Frontend khách hàng tích hợp API thật
+
+Đọc AGENTS.md và Swagger API thực tế. Triển khai React TypeScript trang Home, product listing, search/filter/sort, product detail, auth, cart, checkout, order list/detail. Dùng React Router, Axios API Client, TanStack Query, component tái sử dụng; responsive desktop/mobile, loading/empty/error/toast, form validation, accessible labels, route guards. Mọi dữ liệu có nguồn từ backend; nếu chức năng API còn thiếu, ghi blocker thay vì tạo mock giả thành công. Không lưu password/token thiếu cân nhắc; trình bày lựa chọn bảo mật. Đối chiếu API DTO với backend, chạy npm build/typecheck và kiểm thử thủ công các flow; cập nhật docs.

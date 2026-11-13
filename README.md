@@ -1,0 +1,63 @@
+# Ecommerce Fullstack
+
+Bộ khung dự án website thương mại điện tử dùng Java 17, Spring Boot 3, React, TypeScript và PostgreSQL.
+
+## Cấu trúc
+
+- `backend/`: Spring Boot 3.5.7, Maven Wrapper, REST API, JPA, Flyway và OpenAPI.
+- `frontend/`: React, TypeScript, Vite, Tailwind CSS, Axios, React Router và TanStack Query.
+- `infra/`: PostgreSQL 16 chạy bằng Docker Compose.
+- `docs/`: tài liệu kiến trúc, API và tiến độ.
+- `prompts/`: lộ trình triển khai từng phase.
+
+## Chạy Phase 1 trên Windows PowerShell
+
+Yêu cầu: JDK 17, Node.js/npm và Docker Desktop. Không cần cài Maven toàn hệ thống vì backend có Maven Wrapper.
+
+```powershell
+# Khởi động PostgreSQL
+docker compose -f infra/docker-compose.yml up -d
+
+# Chạy backend
+cd backend
+Copy-Item .env.example .env -ErrorAction SilentlyContinue
+.\mvnw.cmd spring-boot:run
+
+# Terminal khác: chạy frontend
+cd frontend
+Copy-Item .env.example .env -ErrorAction SilentlyContinue
+npm install
+npm run dev
+```
+
+URL:
+
+- Frontend: `http://localhost:5173`
+- API health: `http://localhost:8080/api/v1/health`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+Backend đọc kết nối database từ biến môi trường trong [backend/.env.example](./backend/.env.example). Không commit file `.env` thật.
+
+## Dependency Phase 1
+
+- Spring Boot `3.5.7`
+- Java `17.0.11`
+- PostgreSQL `16-alpine`
+- springdoc-openapi `2.8.13`
+- React `19.3.1`, Vite `8.3.8`, TypeScript `7.0.2`, Tailwind CSS `4.3.5`
+
+## Kết quả kiểm tra Phase 1 — 13/11/2026
+
+- `java -version` và `\.\mvnw.cmd -version`: Java 17.0.11; Maven Wrapper dùng Maven 3.10.0.
+- `docker compose config --quiet`: hợp lệ; PostgreSQL 16 Alpine đang `healthy` trên cổng 5432.
+- Flyway kết nối PostgreSQL thật và migration `V1__create_schema_metadata.sql` đã thành công.
+- `GET /api/v1/health`: HTTP 200, trả đủ `success`, `message`, `data`, `timestamp`.
+- Swagger redirect từ `/swagger-ui.html`: HTTP 302 → HTTP 200; `/v3/api-docs`: HTTP 200.
+- CORS preflight từ `http://localhost:5173` thành công.
+- `npm run build`: thành công; browser hiển thị `Backend: UP — Service is healthy` từ API thật qua Vite proxy.
+- Workspace hiện chưa có thư mục `.git`, do đó chưa thể chạy `git status` hoặc xác nhận tracked files. Root `.gitignore`, [backend/.gitignore](./backend/.gitignore) và [frontend/.gitignore](./frontend/.gitignore) loại trừ `.env`, `node_modules/`, `target/` và `dist/`.
+
+## Lộ trình
+
+Chạy từng phase theo thứ tự trong [prompts/](./prompts/). Chỉ bắt đầu Phase 2 sau khi xác nhận với người dùng.

@@ -1,0 +1,3 @@
+# PROMPT 10 — Spring Mail, Thymeleaf và xác thực email
+
+Đọc AGENTS.md. Theo tuần 9: cấu hình Spring Mail qua ENV, Thymeleaf HTML templates cho xác thực tài khoản và xác nhận đơn; token xác thực ngắn hạn, hash hoặc lưu trữ an toàn, hết hạn và chống dùng lại; không log token/secret. Email thất bại không làm mất đơn hàng đã commit; giải thích transaction boundary và retry design. Với môi trường dev dùng SMTP test/mail sandbox hợp lệ, không gửi email thật ngoài ý muốn. Viết unit/integration test dùng mock mail sender, kiểm chứng rendering template và behavior; tài liệu cấu hình DEV và phân biệt simulated send với sent email.

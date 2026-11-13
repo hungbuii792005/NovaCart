@@ -1,0 +1,3 @@
+# PROMPT 02 — Chuẩn hóa API, Validation, Exceptions, I18N
+
+Đọc AGENTS.md, docs/progress.md và code thực. Chỉ làm nền tảng tuần 2–5: Standard ApiResponse<T> và lỗi có mã định danh; GlobalExceptionHandler cho validation, not found, conflicts và lỗi không mong muốn; Jakarta Validation ở DTO; custom @ValidEnum dùng cho Enum; i18n vi/en qua MessageSource; CORS dev rõ origin, methods, headers; Swagger OpenAPI có mô tả và mẫu; Maven profiles dev/test/prod nhất quán với Spring Profiles; Dockerfiles và compose theo cấu hình hiện hữu. Bảo đảm không để stacktrace/secret lộ trong response. Có thử nghiệm các case invalid enum, body không hợp lệ, 404, language header. Không viết module nghiệp vụ ngoài phạm vi. Cập nhật docs và báo cáo test thực tế.
