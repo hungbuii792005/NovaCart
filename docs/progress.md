@@ -1,5 +1,14 @@
 # Progress log
 
+## Phase 12 — Kafka Basic Integration
+
+- Thêm Kafka KRaft `apache/kafka:3.9.1`, topic `order.created`, Spring Kafka producer/consumer và cấu hình `KAFKA_ENABLED`.
+- Checkout publish domain event sau `AFTER_COMMIT`; Kafka event chỉ gồm eventId/eventType/version/orderId/occurredAt, không chứa PII.
+- Consumer validate event và ghi log, không thay đổi Order/email/inventory. Invalid message bị discard sau 0 retry có kiểm soát.
+- Kafka thật: broker healthy, topic tồn tại, Producer gửi và Consumer nhận event key `orderId`; transaction after-commit/rollback integration PASS.
+- Regression với Kafka disabled: Maven Surefire 63 test, 0 failure/error, 5 intentional skipped integration tests, `BUILD SUCCESS`.
+- Phase 12 hoàn tất có giới hạn vì chưa có Transactional Outbox, retry bền vững hoặc exactly-once; không triển khai Phase 13.
+
 ## Phase 11 — Redis Cache
 
 - Thêm Redis `7.4-alpine` vào Docker Compose, bind localhost port 6379 và healthcheck; Mailpit/PostgreSQL vẫn hoạt động.

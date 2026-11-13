@@ -1,5 +1,34 @@
 # Ecommerce Fullstack
 
+## Phase 12 — Kafka Basic Integration
+
+Kafka được tích hợp đơn giản để phát sự kiện `order.created` sau khi checkout commit thành công.
+
+- Kafka KRaft một broker: `apache/kafka:3.9.1`, host port `9092`, không dùng ZooKeeper.
+- Topic: `order.created`, 1 partition, 1 replica.
+- Producer dùng `KafkaTemplate`, message key là `orderId`.
+- Consumer dùng `@KafkaListener`, chỉ validate và ghi log `eventId`, `eventType`, `orderId`; không thay đổi Order và không gửi email.
+- Kafka mặc định disabled qua `KAFKA_ENABLED=false`; backend và Checkout vẫn chạy khi Kafka tắt/không khả dụng.
+- Event schema: `eventId`, `eventType`, `version`, `orderId`, `occurredAt`; không chứa JWT, password hoặc PII.
+
+Chạy Kafka:
+
+```powershell
+docker compose -f infra/docker-compose.yml up -d kafka
+docker exec ecommerce-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+```
+
+Bật Kafka cho backend:
+
+```powershell
+$env:KAFKA_ENABLED = "true"
+$env:KAFKA_BOOTSTRAP_SERVERS = "localhost:9092"
+cd backend
+.\\mvnw.cmd spring-boot:run
+```
+
+Sau checkout thành công, kiểm tra log producer/consumer có cùng `orderId` và `eventId`. Producer chạy sau `AFTER_COMMIT`, không chờ Kafka trong transaction Checkout. Không có Transactional Outbox nên event có thể mất nếu process dừng sau database commit nhưng trước lúc publish; không tuyên bố exactly-once.
+
 ## Phase 11 — Redis Cache cơ bản
 
 - Redis `7.4-alpine` chạy một instance development tại `127.0.0.1:6379`, có healthcheck; PostgreSQL volume và Mailpit không thay đổi.

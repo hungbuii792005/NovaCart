@@ -19,6 +19,20 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:ecommerce-order-events}
+      auto-offset-reset: earliest
+      enable-auto-commit: true
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.ecommerce.messaging.event
+        spring.json.value.default.type: com.ecommerce.messaging.event.OrderCreatedEvent
   cache:
     type: redis
   jpa:
@@ -69,3 +83,6 @@ app:
     from: ${EMAIL_FROM:no-reply@ecommerce.local}
   cache:
     product-detail-ttl-seconds: ${PRODUCT_DETAIL_CACHE_TTL_SECONDS:600}
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+    topic: ${KAFKA_ORDER_CREATED_TOPIC:order.created}

@@ -1,5 +1,21 @@
 # API contract Phase 2
 
+## Phase 12 — Kafka event contract
+
+Topic: `order.created`.
+
+```json
+{
+  "eventId": "uuid",
+  "eventType": "ORDER_CREATED",
+  "version": 1,
+  "orderId": 123,
+  "occurredAt": "2026-11-13T12:00:00Z"
+}
+```
+
+Event được publish sau database commit; Consumer chỉ ghi log. Kafka disabled/failure không làm rollback đơn hàng.
+
 ## Phase 11 — Cache behavior
 
 `GET /api/v1/products/{id}` dùng Redis cache phụ với key `product-detail::{id}` và TTL mặc định 600 giây. Response API không thay đổi. Khi Redis unavailable, `CacheErrorHandler` bỏ qua lỗi cache và service đọc PostgreSQL. Cache bị evict sau commit khi Admin thay đổi product hoặc category.

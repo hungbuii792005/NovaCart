@@ -8,6 +8,7 @@ import com.ecommerce.cart.entity.CartItemEntity;
 import com.ecommerce.cart.repository.CartItemRepository;
 import com.ecommerce.cart.repository.CartRepository;
 import com.ecommerce.email.event.OrderConfirmationEvent;
+import com.ecommerce.messaging.event.OrderCreatedDomainEvent;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.exception.ConflictException;
 import com.ecommerce.common.exception.ResourceNotFoundException;
@@ -120,6 +121,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         }
         OrderResponse orderResponse = response(order);
         eventPublisher.publishEvent(new OrderConfirmationEvent(user.getEmail(), orderResponse));
+        eventPublisher.publishEvent(new OrderCreatedDomainEvent(order.getId()));
         return orderResponse;
     }
 
