@@ -35,6 +35,7 @@ erDiagram
         bigint id PK
         varchar name
         varchar slug UK
+        varchar sku UK
         varchar description
         varchar status
         timestamp created_at
@@ -113,6 +114,7 @@ erDiagram
 | products | category_id | BIGINT | FK categories, NOT NULL, indexed |
 | products | name | VARCHAR(180) | NOT NULL |
 | products | slug | VARCHAR(200) | NOT NULL, UNIQUE |
+| products | sku | VARCHAR(80) | NOT NULL, UNIQUE; V4 |
 | products | price | NUMERIC(19,2) | NOT NULL, >= 0 |
 | products | stock | INTEGER | NOT NULL, >= 0 |
 | products | status | VARCHAR(20) | ACTIVE/INACTIVE CHECK |
@@ -138,6 +140,8 @@ erDiagram
 
 - V1 `schema_metadata` đã áp dụng và không sửa.
 - V2 `create_ecommerce_core_schema` tạo toàn bộ bảng core, constraints và indexes.
+- V4 `add_product_sku` bổ sung SKU bắt buộc/unique cho product.
+- V5 `add_category_name_unique_index` bổ sung unique index cho category name trên PostgreSQL.
 - Các migration sau chỉ được thêm version mới; không sửa migration đã chạy.
 - Hibernate dùng `ddl-auto=validate`, nên schema phải được thay đổi bằng Flyway.
 

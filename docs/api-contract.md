@@ -116,3 +116,38 @@ Header: `Authorization: Bearer <accessToken>`.
 Không có token hoặc token hết hạn trả `401 UNAUTHORIZED`; CUSTOMER truy cập `/api/v1/admin/**` trả `403 FORBIDDEN`.
 
 Refresh token chưa thuộc phạm vi Phase 4; client đăng nhập lại khi access token hết hạn.
+
+## Category/Product Phase 5
+
+Public read:
+
+- `GET /api/v1/categories?page=0&size=20&sort=createdAt,DESC`
+- `GET /api/v1/categories/{id}`
+- `GET /api/v1/products?page=0&size=20&sort=name,ASC`
+- `GET /api/v1/products/{id}`
+
+Admin write dùng header `Authorization: Bearer <admin-token>`:
+
+- `POST/PUT/DELETE /api/v1/categories[/{id}]`
+- `POST/PUT/DELETE /api/v1/products[/{id}]`
+
+Pagination response:
+
+```json
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Products retrieved",
+  "data": {
+    "content": [],
+    "page": 0,
+    "size": 20,
+    "totalElements": 0,
+    "totalPages": 0,
+    "sort": ["createdAt,DESC"]
+  },
+  "timestamp": "2026-11-13T10:00:00Z"
+}
+```
+
+Invalid sort trả `422 BUSINESS_ERROR`; anonymous write trả `401 UNAUTHORIZED`; CUSTOMER write trả `403 FORBIDDEN`. Category đang có product trả `409 CONFLICT` và không bị xóa.

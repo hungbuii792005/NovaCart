@@ -6,20 +6,22 @@
 | 01 Bootstrap | Hoàn tất | Backend tests, frontend build, Docker Compose, PostgreSQL, Flyway V1, Health API, Swagger/OpenAPI, CORS và browser flow | — |
 | 02 Foundation | Hoàn tất | 14 backend tests, frontend build, validation vi/en, enum, 404, CORS và OpenAPI runtime | — |
 | 03 Database ERD | Hoàn tất | Flyway V2 trên PostgreSQL, JPA validate, 17 backend tests, repository/constraint integration tests | — |
-| 04 User Auth | Hoàn tất | Flyway V3 PostgreSQL, authentication integration tests, JWT/401/403/role tests, `mvnw.cmd clean test` 24 tests | Chưa triển khai Phase 5 |
+| 04 User Auth | Hoàn tất | Flyway V3 PostgreSQL, authentication integration tests, JWT/401/403/role tests, 24 tests | — |
+| 05 Catalog CRUD | Hoàn tất | Flyway V4 PostgreSQL, 32 backend tests, service/controller/repository/constraint/pagination/security tests, frontend build | Chưa triển khai Phase 6 |
 
-## Xác minh Phase 4 — 13/11/2026
+## Xác minh Phase 5 — 13/11/2026
 
-- Đã kiểm tra UserEntity, schema V1/V2 và foundation trước khi code; không tạo Entity trùng và không sửa migration đã chạy.
-- Migration mới [V3__add_roles_and_authentication.sql](../backend/src/main/resources/db/migration/V3__add_roles_and_authentication.sql) thêm `password_hash`, `roles`, `user_roles` và seed tên role CUSTOMER/ADMIN בלבד.
-- Đăng ký public chỉ tạo role CUSTOMER; không có admin credential mặc định.
-- BCrypt PasswordEncoder được dùng để lưu password hash.
-- JWT access token stateless, hạn mặc định 900 giây, secret bắt buộc qua `JWT_SECRET` tối thiểu 32 ký tự.
-- Endpoint auth: register, login, users/me; response DTO không chứa password hash hoặc secret.
-- Invalid credential dùng thông báo chung, không tiết lộ email có tồn tại hay không.
-- Security kiểm tra 401 khi thiếu/invalid/expired token và 403 khi CUSTOMER truy cập admin area.
-- Flyway PostgreSQL thật hiện ở schema version 3; roles seed đủ CUSTOMER và ADMIN.
-- Kết quả cuối: `Tests run: 24, Failures: 0, Errors: 0`, `BUILD SUCCESS`.
-- Frontend không thay đổi nghiệp vụ; Phase 5 sẽ tích hợp auth UI sau khi được xác nhận.
+- Đã kiểm tra Entity/Repository/foundation hiện có; không tạo trùng Category/Product/ProductImage.
+- Schema thiếu SKU và unique category name nên tạo migration mới V4/V5, không sửa V1–V3.
+- Category/Product DTO, Mapper, Service, Controller đã hoàn thành.
+- Public GET; ADMIN-only POST/PUT/DELETE; anonymous write 401 và CUSTOMER write 403.
+- Pagination page/size/sort có whitelist, size tối đa 100; không triển khai search/filter Phase 6.
+- Product dùng BigDecimal, price/stock không âm, SKU/slug unique, image URL validate.
+- Category đang có product không thể xóa; product đang trong cart không thể xóa.
+- Product list batch-load images để tránh N+1; không trả JPA Entity trực tiếp.
+- Repository có JPQL detail query và native latest-products query, đều được test.
+- Flyway PostgreSQL thật hiện ở schema version 5; `ddl-auto=validate` pass.
+- Kết quả cuối: `Tests run: 32, Failures: 0, Errors: 0`, `BUILD SUCCESS`.
+- Frontend `npm run build`: PASS; không triển khai Cart, Checkout, Redis, Kafka hoặc Phase 6.
 
-Phase 4 hoàn thành. Không triển khai Phase 5 khi chưa có xác nhận của người dùng.
+Phase 5 hoàn thành. Không triển khai Phase 6 khi chưa có xác nhận của người dùng.

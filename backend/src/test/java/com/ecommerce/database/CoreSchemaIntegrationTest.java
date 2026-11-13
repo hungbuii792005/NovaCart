@@ -62,11 +62,11 @@ class CoreSchemaIntegrationTest {
     private OrderItemRepository orderItemRepository;
 
     @Test
-    void flywayV3CreatedExpectedRolesAndAuthSchema() {
+    void flywayV4CreatedExpectedProductSkuAndAuthSchema() {
         Integer migrationVersion = jdbcTemplate.queryForObject(
                 "select max(version::integer) from flyway_schema_history where success = true", Integer.class);
 
-        assertThat(migrationVersion).isEqualTo(3);
+        assertThat(migrationVersion).isEqualTo(5);
         assertThat(tableExists("users")).isTrue();
         assertThat(tableExists("categories")).isTrue();
         assertThat(tableExists("products")).isTrue();
@@ -99,6 +99,7 @@ class CoreSchemaIntegrationTest {
         product.setCategory(category);
         product.setName("Product " + suffix);
         product.setSlug("product-" + suffix);
+        product.setSku("SKU-" + suffix);
         product.setPrice(new BigDecimal("125000.00"));
         product.setStock(10);
         productRepository.saveAndFlush(product);
@@ -134,6 +135,8 @@ class CoreSchemaIntegrationTest {
         orderItemRepository.saveAndFlush(orderItem);
 
         assertThat(productRepository.findByCategoryId(category.getId())).hasSize(1);
+        assertThat(productRepository.findDetailById(product.getId())).isPresent();
+        assertThat(productRepository.findLatestByStatusNative("ACTIVE", 10)).hasSize(1);
         assertThat(productImageRepository.findByProductIdOrderBySortOrderAsc(product.getId())).hasSize(1);
         assertThat(cartItemRepository.findByCartId(cart.getId())).hasSize(1);
         assertThat(orderItemRepository.findByOrderId(order.getId())).hasSize(1);
@@ -162,6 +165,7 @@ class CoreSchemaIntegrationTest {
         product.setCategory(category);
         product.setName(name);
         product.setSlug(slug);
+        product.setSku("SKU-" + slug);
         product.setPrice(new BigDecimal("10.00"));
         product.setStock(1);
         return product;

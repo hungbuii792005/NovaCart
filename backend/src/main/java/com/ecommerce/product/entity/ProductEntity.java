@@ -50,6 +50,11 @@ public class ProductEntity {
     @Column(nullable = false, unique = true, length = 200)
     private String slug;
 
+    @NotBlank
+    @Size(max = 80)
+    @Column(nullable = false, unique = true, length = 80)
+    private String sku;
+
     @Column(columnDefinition = "TEXT")
     private String description;
 

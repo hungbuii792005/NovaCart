@@ -14,6 +14,9 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -77,6 +80,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleUnauthorized(UnauthorizedException exception) {
         return response(HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHORIZED,
                 resolve(exception.getMessageKey(), "auth.unauthorized"), null);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException exception) {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean anonymous = authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken;
+        if (anonymous) {
+            return response(HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHORIZED,
+                    resolve("auth.unauthorized", "auth.unauthorized"), null);
+        }
+        return response(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN,
+                resolve("auth.forbidden", "auth.forbidden"), null);
     }
 
     @ExceptionHandler(BusinessException.class)

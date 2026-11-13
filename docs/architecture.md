@@ -28,3 +28,12 @@ Chi tiết ERD và Data Dictionary nằm trong [database-erd.md](./database-erd.
 - `GET /api/v1/users/me` dùng subject email từ token để chống IDOR.
 - `/api/v1/admin/**` yêu cầu `ROLE_ADMIN`; không có admin account mặc định.
 - Refresh token để phase sau vì đề cương chưa bắt buộc.
+
+## Catalog API
+
+- Category/Product controller chỉ nhận/trả DTO; entity không đi qua REST boundary.
+- Public GET dùng page/size/sort whitelist; không triển khai keyword/filter nâng cao của Phase 6.
+- Admin write được bảo vệ bằng `@PreAuthorize("hasRole('ADMIN')")`; anonymous/CUSTOMER không có quyền.
+- Product list batch-load ProductImage theo product IDs để tránh N+1.
+- Product delete kiểm tra cart reference; Category delete kiểm tra product reference.
+- Product images không dùng JPA cascade nguy hiểm; update xóa ảnh cũ rồi flush trước khi insert ảnh mới trong cùng transaction.

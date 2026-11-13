@@ -118,6 +118,45 @@ Endpoint:
 
 Phase này chưa triển khai refresh token; access token hết hạn sau 900 giây và client cần đăng nhập lại. JWT secret chỉ đọc từ `JWT_SECRET`, không commit `.env` hoặc secret thật.
 
+## Phase 5 — Category/Product CRUD
+
+Phase 5 bổ sung public read và admin-only write cho Category/Product.
+
+- Category: `GET /api/v1/categories`, `GET /api/v1/categories/{id}`, `POST`, `PUT`, `DELETE`.
+- Product: `GET /api/v1/products`, `GET /api/v1/products/{id}`, `POST`, `PUT`, `DELETE`.
+- Read public; create/update/delete yêu cầu `ROLE_ADMIN`; CUSTOMER nhận `403`.
+- Pagination: `page`, `size`, `sort=field,DIRECTION`; size tối đa 100 và sort field có whitelist.
+- Product dùng `BigDecimal`, stock/price không âm, SKU và slug unique.
+- Migration V4 thêm `products.sku`; V5 thêm unique category-name index; không sửa V1–V3.
+- Category không xóa nếu đang có product; product image update flush/delete an toàn trong transaction.
+
+Ví dụ tạo category:
+
+```json
+{
+  "name": "Books",
+  "slug": "books",
+  "description": "Books category",
+  "status": "ACTIVE"
+}
+```
+
+Ví dụ tạo product:
+
+```json
+{
+  "categoryId": 1,
+  "name": "Device",
+  "slug": "device-1",
+  "sku": "SKU-DEVICE-1",
+  "description": "Demo device",
+  "price": 125000.00,
+  "stock": 10,
+  "status": "ACTIVE",
+  "images": [{ "imageUrl": "https://example.com/device.jpg", "sortOrder": 0 }]
+}
+```
+
 ## Lộ trình
 
 Chạy từng phase theo thứ tự trong [prompts/](./prompts/). Chỉ bắt đầu Phase 2 sau khi xác nhận với người dùng.
