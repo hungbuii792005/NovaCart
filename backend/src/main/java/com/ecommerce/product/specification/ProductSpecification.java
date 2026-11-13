@@ -17,6 +17,10 @@ public final class ProductSpecification {
         return (root, query, builder) -> builder.equal(root.get("status"), ProductStatus.ACTIVE);
     }
 
+    public static Specification<ProductEntity> status(ProductStatus status) {
+        return (root, query, builder) -> builder.equal(root.get("status"), status);
+    }
+
     public static Specification<ProductEntity> keyword(String keyword) {
         return (root, query, builder) -> {
             String pattern = "%" + keyword.trim().toLowerCase() + "%";

@@ -14,6 +14,8 @@ public interface ProductService {
                                           BigDecimal minPrice, BigDecimal maxPrice, ProductStatus status,
                                           int page, int size, String sort);
 
+    PageResponse<ProductResponse> findAllAdmin(String keyword, ProductStatus status, int page, int size, String sort);
+
     default PageResponse<ProductResponse> findAll(int page, int size, String sort) {
         return findAll(null, null, null, null, null, null, page, size, sort);
     }

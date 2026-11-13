@@ -96,6 +96,25 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    public PageResponse<ProductResponse> findAllAdmin(String keyword, ProductStatus status, int page, int size, String sort) {
+        if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) throw new BusinessException("pagination.invalid");
+        String[] parts = sort == null || sort.isBlank() ? new String[]{"createdAt", "DESC"} : sort.split(",", 2);
+        if (!SORT_FIELDS.contains(parts[0])) throw new BusinessException("pagination.invalidSort");
+        Sort.Direction direction = parts.length > 1 ? Sort.Direction.fromOptionalString(parts[1]).orElse(null) : Sort.Direction.ASC;
+        if (direction == null) throw new BusinessException("pagination.invalidSort");
+        var specification = status == null ? org.springframework.data.jpa.domain.Specification.<ProductEntity>where(null) : ProductSpecification.status(status);
+        if (keyword != null && !keyword.isBlank()) specification = specification.and(ProductSpecification.keyword(keyword));
+        var result = productRepository.findAll(specification, PageRequest.of(page, size, Sort.by(direction, parts[0]).and(Sort.by(Sort.Direction.ASC, "id"))));
+        Map<Long, List<ProductImageEntity>> imagesByProduct = result.isEmpty() ? Map.of() : productImageRepository
+                .findByProductIdInOrderByProductIdAscSortOrderAsc(result.getContent().stream().map(ProductEntity::getId).toList())
+                .stream().collect(Collectors.groupingBy(image -> image.getProduct().getId()));
+        return new PageResponse<>(result.getContent().stream().map(product -> productMapper.toResponse(product, imagesByProduct.getOrDefault(product.getId(), List.of()))).toList(),
+                result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages(), result.getSort().stream()
+                .map(order -> order.getProperty() + "," + order.getDirection()).toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public ProductResponse findById(Long id) {
         ProductEntity product = productRepository.findDetailById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("product.notFound"));

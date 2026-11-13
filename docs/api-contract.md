@@ -1,5 +1,20 @@
 # API contract Phase 2
 
+## Phase 9 — Admin API
+
+Các endpoint sau yêu cầu `Authorization: Bearer <ADMIN_TOKEN>`:
+
+```text
+GET   /api/v1/admin/dashboard
+GET   /api/v1/admin/products?page=0&size=20&status=ACTIVE
+GET   /api/v1/admin/orders?page=0&size=20&status=PENDING
+GET   /api/v1/admin/orders/{id}
+PATCH /api/v1/admin/orders/{id}/status
+GET   /api/v1/admin/users?keyword=alice&page=0&size=20
+```
+
+Request cập nhật trạng thái: `{ "status": "CONFIRMED" }`. Backend kiểm soát state transition, không nhận total/userId từ client và trả `403` cho CUSTOMER.
+
 ## Chuẩn response
 
 Mọi API dùng:
@@ -226,3 +241,16 @@ Response order snapshot:
 - `GET /api/v1/orders`: chỉ danh sách order của user hiện tại.
 - `GET /api/v1/orders/{id}`: order không thuộc user trả `404 RESOURCE_NOT_FOUND`.
 - Empty cart, address ownership failure hoặc insufficient stock trả lỗi chuẩn và transaction rollback.
+## Phase 8 — Address và frontend customer
+
+Address API yêu cầu Bearer JWT và luôn lấy user từ security context:
+
+```text
+GET    /api/v1/addresses
+POST   /api/v1/addresses
+PUT    /api/v1/addresses/{id}
+DELETE /api/v1/addresses/{id}
+```
+
+Request tạo/cập nhật: `{ "label": "Nhà", "recipient": "Nguyen Van A", "phone": "0900000000", "addressLine": "...", "defaultAddress": true }`.
+Frontend tích hợp auth, catalog/search/filter, cart, address, checkout và order bằng Axios qua Vite proxy `/api`; không dùng mock API.

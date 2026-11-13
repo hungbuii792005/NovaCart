@@ -1,5 +1,14 @@
 # Progress log
 
+## Phase 9 — Admin Dashboard
+
+- Admin API gồm dashboard, product list, order list/detail/status transition và user list; tất cả yêu cầu role ADMIN.
+- Dashboard dùng `BigDecimal`/SUM để tính doanh thu và loại trừ `CANCELLED`; không trả password hash/JWT secret.
+- `AdminIntegrationTest` 2/2 PASS; Maven Surefire 48 test, 0 failure, 0 error, `BUILD SUCCESS`.
+- Playwright Chromium E2E 9/9 PASS trên backend/PostgreSQL thật: dashboard, products, categories, orders, users và CUSTOMER guard.
+- Dev provisioning không có default account, chỉ bật bằng profile `dev` + environment variables; production mặc định disabled.
+- Phase 9 hoàn tất có giới hạn do JWT vẫn memory-only và chưa triển khai Phase 10.
+
 | Phase | Trạng thái | Kiểm thử đã chạy | Còn lại |
 |---|---|---|---|
 | 00 Audit | Hoàn tất | Kiểm tra workspace, Java 17, Node/npm, Git, Docker và Maven Wrapper | Workspace chưa có Git repository để kiểm tra tracked files |

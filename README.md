@@ -1,5 +1,19 @@
 # Ecommerce Fullstack
 
+## Phase 9 — Admin Dashboard
+
+Phase 9 bổ sung Admin Dashboard kết nối backend/PostgreSQL thật.
+
+- API mới: `GET /api/v1/admin/dashboard`, `GET /api/v1/admin/products`, `GET /api/v1/admin/orders`, `GET /api/v1/admin/orders/{id}`, `PATCH /api/v1/admin/orders/{id}/status`, `GET /api/v1/admin/users`.
+- Product/Category write API Phase 5 được tái sử dụng; Admin product list xem được cả `ACTIVE` và `INACTIVE`.
+- Dashboard lấy counts, doanh thu loại trừ `CANCELLED`, thống kê trạng thái và đơn gần đây từ database, không hardcode.
+- Order transition: `PENDING → CONFIRMED/CANCELLED`, `CONFIRMED → SHIPPED/CANCELLED`, `SHIPPED → COMPLETED`; trạng thái cuối không chuyển tiếp.
+- Frontend routes: `/admin`, `/admin/products`, `/admin/categories`, `/admin/orders`, `/admin/orders/:id`, `/admin/users`.
+- Backend dùng `@PreAuthorize("hasRole('ADMIN')")`; CUSTOMER không thể vượt qua bằng frontend route.
+- ADMIN provisioning chỉ dev-only: mặc định tắt, chỉ profile `dev` khi bật `APP_ADMIN_PROVISIONING_ENABLED=true` và cung cấp email/password qua environment. Không có default ADMIN production.
+
+Xác minh Phase 9: `AdminIntegrationTest` 2/2 PASS; Maven Surefire 48 test, 0 failure, 0 error, `BUILD SUCCESS`; frontend build PASS; Playwright Chromium 9/9 PASS với backend/PostgreSQL thật. Lint exit 0 còn cảnh báo style. Chưa triển khai Phase 10.
+
 Bộ khung dự án website thương mại điện tử dùng Java 17, Spring Boot 3, React, TypeScript và PostgreSQL.
 
 ## Cấu trúc

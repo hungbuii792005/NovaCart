@@ -19,3 +19,6 @@ Category/Product REST boundary chỉ dùng DTO. Public GET dùng pagination/sort
 - `orders.checkout_key` unique theo user hỗ trợ idempotency và duplicate protection.
 - Order queries luôn lọc theo user hiện tại để chống IDOR.
 - Không triển khai online payment, email/Kafka/Redis hoặc frontend UI ở Phase 7.
+## Phase 8 — Customer frontend
+
+React Router tổ chức các route public cho catalog và route protected cho profile, address, cart, checkout, orders. `AuthProvider` cấp token trong memory cho Axios interceptor; response 401 phát event xoá phiên để người dùng đăng nhập lại. Các trang dùng React Query để cache/invalidate dữ liệu backend thật và hiển thị loading, empty, error state. Address service dùng repository query theo `userId`, không cho IDOR.
