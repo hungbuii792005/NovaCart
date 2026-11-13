@@ -1,5 +1,11 @@
 # Ecommerce Fullstack
 
+## Phase 13 — Final QA
+
+Final QA đã kiểm tra backend regression, frontend build/lint, Playwright E2E, PostgreSQL/Flyway, Redis, Kafka, Mailpit, Swagger, security cơ bản và Docker Compose. Xem [docs/final-qa-report.md](./docs/final-qa-report.md) và [docs/demo-guide.md](./docs/demo-guide.md).
+
+Kết luận: **Hoàn tất có giới hạn**. Các luồng chính PASS với service thật; giới hạn còn lại là không có Transactional Outbox/retry bền vững, JWT memory-only và các topology distributed chỉ là single-node development.
+
 ## Phase 12 — Kafka Basic Integration
 
 Kafka được tích hợp đơn giản để phát sự kiện `order.created` sau khi checkout commit thành công.

@@ -1,5 +1,14 @@
 # Progress log
 
+## Phase 13 — Final QA
+
+- Docker Compose config PASS; PostgreSQL, Redis, Kafka KRaft và Mailpit healthy.
+- Health/Swagger/OpenAPI/Flyway version 7 PASS; security/Git hygiene không phát hiện Critical/High.
+- Backend regression: 63 test, 0 failure/error, 5 conditional skipped, `BUILD SUCCESS`.
+- Frontend build PASS, lint exit 0 với warning; Playwright E2E 9/9 PASS.
+- Đã tạo [final-qa-report.md](./final-qa-report.md) và [demo-guide.md](./demo-guide.md).
+- Phase 13: Hoàn tất có giới hạn; không triển khai phase mới.
+
 ## Phase 12 — Kafka Basic Integration
 
 - Thêm Kafka KRaft `apache/kafka:3.9.1`, topic `order.created`, Spring Kafka producer/consumer và cấu hình `KAFKA_ENABLED`.
