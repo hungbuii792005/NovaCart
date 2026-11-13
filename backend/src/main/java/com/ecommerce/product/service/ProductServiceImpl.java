@@ -9,6 +9,7 @@ import com.ecommerce.category.entity.CategoryEntity;
 import com.ecommerce.category.repository.CategoryRepository;
 import com.ecommerce.cart.repository.CartItemRepository;
 import com.ecommerce.common.dto.PageResponse;
+import com.ecommerce.common.cache.CatalogCacheInvalidationEvent;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.exception.ConflictException;
 import com.ecommerce.common.exception.ResourceNotFoundException;
@@ -25,6 +26,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -37,14 +41,23 @@ public class ProductServiceImpl implements ProductService {
     private final CategoryRepository categoryRepository;
     private final CartItemRepository cartItemRepository;
     private final ProductMapper productMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
+    @Autowired
     public ProductServiceImpl(ProductRepository productRepository, ProductImageRepository productImageRepository,
-                              CategoryRepository categoryRepository, CartItemRepository cartItemRepository, ProductMapper productMapper) {
+                              CategoryRepository categoryRepository, CartItemRepository cartItemRepository, ProductMapper productMapper,
+                              ApplicationEventPublisher eventPublisher) {
         this.productRepository = productRepository;
         this.productImageRepository = productImageRepository;
         this.categoryRepository = categoryRepository;
         this.cartItemRepository = cartItemRepository;
         this.productMapper = productMapper;
+        this.eventPublisher = eventPublisher;
+    }
+
+    public ProductServiceImpl(ProductRepository productRepository, ProductImageRepository productImageRepository,
+                              CategoryRepository categoryRepository, CartItemRepository cartItemRepository, ProductMapper productMapper) {
+        this(productRepository, productImageRepository, categoryRepository, cartItemRepository, productMapper, event -> { });
     }
 
     @Override
@@ -56,6 +69,7 @@ public class ProductServiceImpl implements ProductService {
         product.setCategory(category);
         ProductEntity saved = productRepository.save(product);
         saveImages(saved, request);
+        eventPublisher.publishEvent(CatalogCacheInvalidationEvent.product(saved.getId()));
         return response(saved);
     }
 
@@ -115,6 +129,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "product-detail", key = "#id", unless = "#result == null || #result.status().name() != 'ACTIVE'")
     public ProductResponse findById(Long id) {
         ProductEntity product = productRepository.findDetailById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("product.notFound"));
@@ -132,6 +147,7 @@ public class ProductServiceImpl implements ProductService {
         productImageRepository.deleteByProductId(id);
         productImageRepository.flush();
         saveImages(product, request);
+        eventPublisher.publishEvent(CatalogCacheInvalidationEvent.product(id));
         return response(product);
     }
 
@@ -144,6 +160,7 @@ public class ProductServiceImpl implements ProductService {
             throw new ConflictException("product.inCart");
         }
         productRepository.delete(product);
+        eventPublisher.publishEvent(CatalogCacheInvalidationEvent.product(id));
     }
 
     private CategoryEntity category(Long id) {

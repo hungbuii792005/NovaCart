@@ -15,6 +15,12 @@ spring:
     properties:
       mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
       mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: redis
   jpa:
     open-in-view: false
     hibernate:
@@ -61,3 +67,5 @@ app:
   email:
     enabled: ${EMAIL_ENABLED:false}
     from: ${EMAIL_FROM:no-reply@ecommerce.local}
+  cache:
+    product-detail-ttl-seconds: ${PRODUCT_DETAIL_CACHE_TTL_SECONDS:600}

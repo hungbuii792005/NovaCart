@@ -8,6 +8,7 @@ import com.ecommerce.category.entity.CategoryEntity;
 import com.ecommerce.category.mapper.CategoryMapper;
 import com.ecommerce.category.repository.CategoryRepository;
 import com.ecommerce.common.dto.PageResponse;
+import com.ecommerce.common.cache.CatalogCacheInvalidationEvent;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.exception.ConflictException;
 import com.ecommerce.common.exception.ResourceNotFoundException;
@@ -16,6 +17,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -26,18 +29,28 @@ public class CategoryServiceImpl implements CategoryService {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final CategoryMapper categoryMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public CategoryServiceImpl(CategoryRepository categoryRepository, ProductRepository productRepository, CategoryMapper categoryMapper) {
+    @Autowired
+    public CategoryServiceImpl(CategoryRepository categoryRepository, ProductRepository productRepository, CategoryMapper categoryMapper,
+                               ApplicationEventPublisher eventPublisher) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
         this.categoryMapper = categoryMapper;
+        this.eventPublisher = eventPublisher;
+    }
+
+    public CategoryServiceImpl(CategoryRepository categoryRepository, ProductRepository productRepository, CategoryMapper categoryMapper) {
+        this(categoryRepository, productRepository, categoryMapper, event -> { });
     }
 
     @Override
     @Transactional
     public CategoryResponse create(CategoryRequest request) {
         ensureUnique(request.name(), request.slug(), null);
-        return categoryMapper.toResponse(categoryRepository.save(categoryMapper.toEntity(request)));
+        CategoryResponse response = categoryMapper.toResponse(categoryRepository.save(categoryMapper.toEntity(request)));
+        eventPublisher.publishEvent(CatalogCacheInvalidationEvent.allProducts());
+        return response;
     }
 
     @Override
@@ -63,6 +76,7 @@ public class CategoryServiceImpl implements CategoryService {
                 .orElseThrow(() -> new ResourceNotFoundException("category.notFound"));
         ensureUnique(request.name(), request.slug(), id);
         categoryMapper.updateEntity(entity, request);
+        eventPublisher.publishEvent(CatalogCacheInvalidationEvent.allProducts());
         return categoryMapper.toResponse(entity);
     }
 
@@ -75,6 +89,7 @@ public class CategoryServiceImpl implements CategoryService {
             throw new ConflictException("category.hasProducts");
         }
         categoryRepository.delete(entity);
+        eventPublisher.publishEvent(CatalogCacheInvalidationEvent.allProducts());
     }
 
     private void ensureUnique(String name, String slug, Long currentId) {

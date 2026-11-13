@@ -1,5 +1,14 @@
 # Progress log
 
+## Phase 11 — Redis Cache
+
+- Thêm Redis `7.4-alpine` vào Docker Compose, bind localhost port 6379 và healthcheck; Mailpit/PostgreSQL vẫn hoạt động.
+- Cache product detail DTO với key `product-detail::{id}`, TTL 600 giây, JSON serializer typed; không cache entity/JWT/cart/PII.
+- Invalidation sau commit cho Product create/update/delete; Category thay đổi clear product-detail cache.
+- Redis thật: `RedisCacheIntegrationTest` PASS, chứng minh cache hit, TTL và evict; fallback thực tế khi Redis stopped: product API vẫn HTTP 200 từ PostgreSQL.
+- Full Maven clean test: 55 test, 0 failure, 0 error, 2 integration test skipped khi không bật env (`RUN_REDIS_INTEGRATION`, `RUN_SMTP_INTEGRATION`), `BUILD SUCCESS`.
+- Phase 11 hoàn tất có giới hạn vì chưa có distributed cache topology và cache search/filter; không triển khai Phase 12.
+
 ## Phase 10 — Email Integration
 
 - Thêm Spring Mail, Thymeleaf, EmailService và template `email/order-confirmation.html`.

@@ -1,5 +1,23 @@
 # Ecommerce Fullstack
 
+## Phase 11 — Redis Cache cơ bản
+
+- Redis `7.4-alpine` chạy một instance development tại `127.0.0.1:6379`, có healthcheck; PostgreSQL volume và Mailpit không thay đổi.
+- Spring Cache/Redis được bật với TTL product detail mặc định 600 giây (`PRODUCT_DETAIL_CACHE_TTL_SECONDS`).
+- Cache duy nhất dữ liệu công khai `GET /api/v1/products/{id}` với key `product-detail::{id}` và JSON serializer typed cho `ProductResponse`.
+- Product/Category create, update, delete phát invalidation event sau commit; Product detail bị evict theo ID, Category thay đổi sẽ clear product-detail cache.
+- Redis lỗi đọc/ghi/evict được xử lý bởi `CacheErrorHandler`; API fallback PostgreSQL. Checkout, tồn kho, JWT, email và dữ liệu riêng tư không dùng Redis.
+
+Chạy Redis:
+
+```powershell
+docker compose -f infra/docker-compose.yml up -d redis
+```
+
+Kiểm tra cache: gọi product detail lần đầu, xem key `product-detail::{id}` bằng `redis-cli -h 127.0.0.1 -p 6379 TTL "product-detail::{id}"`, sau đó gọi lại; admin cập nhật product sẽ evict key sau commit.
+
+Phase 11 không triển khai Redis Cluster, Sentinel, Streams, session/cart cache hoặc cache search/filter toàn bộ tổ hợp. Redis chỉ là cache phụ; PostgreSQL vẫn là nguồn dữ liệu chính.
+
 ## Phase 10 — Email Integration cơ bản
 
 - Spring Mail + Thymeleaf gửi email xác nhận đơn hàng bằng HTML template tiếng Việt.

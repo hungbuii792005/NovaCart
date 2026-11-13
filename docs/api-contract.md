@@ -1,5 +1,9 @@
 # API contract Phase 2
 
+## Phase 11 — Cache behavior
+
+`GET /api/v1/products/{id}` dùng Redis cache phụ với key `product-detail::{id}` và TTL mặc định 600 giây. Response API không thay đổi. Khi Redis unavailable, `CacheErrorHandler` bỏ qua lỗi cache và service đọc PostgreSQL. Cache bị evict sau commit khi Admin thay đổi product hoặc category.
+
 ## Phase 9 — Admin API
 
 Các endpoint sau yêu cầu `Authorization: Bearer <ADMIN_TOKEN>`:
