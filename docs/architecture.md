@@ -1,21 +1,20 @@
-# Kiến trúc Phase 2
+# Kiến trúc Phase 3
 
-Repository là modular monolith gồm backend Spring Boot và frontend React.
+Repository là modular monolith gồm backend Spring Boot, frontend React và PostgreSQL.
 
 - `backend/`: Java 17, Spring Boot 3.5.7, Maven Wrapper, REST API, JPA/Flyway và OpenAPI.
 - `frontend/`: React, TypeScript, Vite, Tailwind CSS, Axios, React Router và TanStack Query.
 - `infra/`: PostgreSQL 16 chạy bằng Docker Compose.
-- `docs/`: tài liệu và tiến độ.
 
-## Nền tảng API
+## Persistence core
 
-- `ApiResponse<T>` chuẩn hóa thành `success`, `code`, `message`, `data`, `timestamp`.
-- `GlobalExceptionHandler` tập trung mapping lỗi validation, malformed request, not found, conflict, business và unexpected exception.
-- Error response không chứa stack trace hoặc chi tiết exception nội bộ.
-- DTO validation dùng Jakarta Bean Validation; `@ValidEnum` dùng cho chuỗi cần đối chiếu với enum.
-- MessageSource dùng bundle `messages_vi.properties`, `messages_en.properties` và fallback `messages.properties`. Locale mặc định là `vi`, có thể chọn English qua `Accept-Language`.
-- CORS chỉ cho phép origin cấu hình bởi `CORS_ALLOWED_ORIGINS`, mặc định `http://localhost:5173`.
+Phase 3 bổ sung các aggregate/table core: users, categories, products, product_images, carts, cart_items, orders và order_items. Entity chỉ thuộc persistence layer; REST API sẽ dùng DTO ở các phase nghiệp vụ.
 
-Frontend gọi `/api/v1` qua Vite proxy trong development. Backend cho phép CORS từ frontend development origin.
+- Tiền dùng `BigDecimal`/`NUMERIC(19,2)`.
+- Product có `@Version` để chuẩn bị optimistic locking.
+- Quan hệ đọc dùng `LAZY`; không dùng cascade delete giữa user/category/product.
+- Order item lưu snapshot sản phẩm và giá; product có thể bị xóa mà không mất lịch sử order.
+- Hibernate dùng `ddl-auto=validate`; mọi thay đổi schema đi qua Flyway.
+- `roles` dành cho Phase 4; `addresses` chưa tạo vì order lưu shipping snapshot.
 
-Phase 2 chưa tạo module nghiệp vụ User, Product, Category, Cart hoặc Order.
+Chi tiết ERD và Data Dictionary nằm trong [database-erd.md](./database-erd.md).

@@ -91,6 +91,12 @@ Ví dụ lỗi validation:
 }
 ```
 
+## Phase 3 — Database ERD và persistence core
+
+Phase 3 đã tạo migration V2, Entity và Repository cho `users`, `categories`, `products`, `product_images`, `carts`, `cart_items`, `orders` và `order_items`. Xem ERD/Data Dictionary tại [docs/database-erd.md](./docs/database-erd.md).
+
+Phase này chưa tạo `roles`, `addresses`, authentication, REST CRUD, cart service hoặc checkout. `roles` thuộc Phase 4; shipping address được lưu snapshot trong order để bảo toàn lịch sử.
+
 ## Lộ trình
 
 Chạy từng phase theo thứ tự trong [prompts/](./prompts/). Chỉ bắt đầu Phase 2 sau khi xác nhận với người dùng.
