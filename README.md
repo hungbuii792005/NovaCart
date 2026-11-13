@@ -173,6 +173,21 @@ GET /api/v1/products?keyword=phone&categorySlug=electronics&minPrice=100&maxPric
 - Không nối SQL string từ input; không triển khai Elasticsearch/Redis/Kafka.
 - Migration V6 thêm PostgreSQL `pg_trgm` indexes cho lower name/SKU và composite category/status/price index.
 
+## Phase 7 — Cart, Checkout và Orders
+
+Phase 7 bổ sung các API yêu cầu JWT:
+
+- `GET /api/v1/cart`
+- `POST/PUT/DELETE /api/v1/cart/items[/{itemId}]`
+- `DELETE /api/v1/cart`
+- `POST /api/v1/checkout`
+- `GET /api/v1/orders` và `GET /api/v1/orders/{id}`
+
+Cart/checkout chỉ dùng dữ liệu user hiện tại từ JWT. Giá và tồn kho luôn đọc từ database; client không được quyết định `userId`, `unitPrice` hoặc `totalAmount`. Checkout dùng COD/`MOCK_OFFLINE`, transaction và atomic stock update để rollback khi thiếu hàng. `idempotencyKey` trong request tránh tạo đơn trùng tuần tự và unique `(user_id, checkout_key)` chặn duplicate database.
+
+Địa chỉ thuộc user được tạo trong schema V7 và checkout snapshot recipient/phone/address vào order. Không triển khai payment thật, Redis, Kafka hoặc frontend UI.
+Address CRUD chưa thuộc Phase 7; checkout yêu cầu `addressId` thuộc user hiện tại, được provision bởi user/address feature hoặc test fixture.
+
 ## Lộ trình
 
 Chạy từng phase theo thứ tự trong [prompts/](./prompts/). Chỉ bắt đầu Phase 2 sau khi xác nhận với người dùng.

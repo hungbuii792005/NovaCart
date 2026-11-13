@@ -44,6 +44,9 @@ public class OrderEntity {
     @Column(name = "payment_method", nullable = false, length = 20)
     private PaymentMethod paymentMethod = PaymentMethod.COD;
 
+    @Column(name = "checkout_key", length = 100)
+    private String checkoutKey;
+
     @NotNull
     @DecimalMin("0.00")
     @Column(nullable = false, precision = 19, scale = 2)

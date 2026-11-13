@@ -173,3 +173,56 @@ Query parameters đều optional:
 | `sort` | Whitelist field + ASC/DESC, có id tie-breaker |
 
 Search dùng JPA Specification/Criteria predicates, không nối SQL. Response giữ nguyên metadata `content`, `page`, `size`, `totalElements`, `totalPages`, `sort` của Phase 5.
+
+## Cart/Checkout/Orders Phase 7
+
+### Cart
+
+- `GET /api/v1/cart`
+- `POST /api/v1/cart/items` body `{ "productId": 1, "quantity": 2 }`
+- `PUT /api/v1/cart/items/{itemId}` body `{ "quantity": 3 }`
+- `DELETE /api/v1/cart/items/{itemId}`
+- `DELETE /api/v1/cart`
+
+Tất cả yêu cầu `Authorization: Bearer <customer-token>` và truy vấn theo user trong token.
+
+### POST `/api/v1/checkout`
+
+Request:
+
+```json
+{
+  "addressId": 10,
+  "paymentMethod": "COD",
+  "idempotencyKey": "checkout-2026-0001"
+}
+```
+
+Response order snapshot:
+
+```json
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Checkout succeeded",
+  "data": {
+    "id": 12,
+    "status": "PENDING",
+    "paymentMethod": "COD",
+    "subtotal": 250000.00,
+    "totalAmount": 250000.00,
+    "shippingRecipient": "Alice",
+    "shippingPhone": "0123456789",
+    "shippingAddress": "1 Test Street",
+    "checkoutKey": "checkout-2026-0001",
+    "items": [{ "productName": "Device", "unitPrice": 125000.00, "quantity": 2, "lineTotal": 250000.00 }]
+  },
+  "timestamp": "2026-11-13T10:00:00Z"
+}
+```
+
+### Orders
+
+- `GET /api/v1/orders`: chỉ danh sách order của user hiện tại.
+- `GET /api/v1/orders/{id}`: order không thuộc user trả `404 RESOURCE_NOT_FOUND`.
+- Empty cart, address ownership failure hoặc insufficient stock trả lỗi chuẩn và transaction rollback.

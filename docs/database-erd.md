@@ -136,12 +136,21 @@ erDiagram
 | order_items | unit_price/line_total | NUMERIC(19,2) | Required money snapshots, >= 0 |
 | order_items | quantity | INTEGER | NOT NULL, > 0 |
 
+## Phase 7 address/idempotency extension
+
+Migration V7 bổ sung:
+
+- `addresses`: thuộc sở hữu `users` qua `user_id`; checkout chỉ nhận address thuộc user hiện tại.
+- `orders.checkout_key`: khóa idempotency theo user, unique `(user_id, checkout_key)`.
+- Order vẫn snapshot recipient/phone/address để không phụ thuộc thay đổi address sau này.
+
 ## Migration policy
 
 - V1 `schema_metadata` đã áp dụng và không sửa.
 - V2 `create_ecommerce_core_schema` tạo toàn bộ bảng core, constraints và indexes.
 - V4 `add_product_sku` bổ sung SKU bắt buộc/unique cho product.
 - V5 `add_category_name_unique_index` bổ sung unique index cho category name trên PostgreSQL.
+- V7 `add_addresses_and_checkout_idempotency` bổ sung address ownership và checkout idempotency.
 - Các migration sau chỉ được thêm version mới; không sửa migration đã chạy.
 - Hibernate dùng `ddl-auto=validate`, nên schema phải được thay đổi bằng Flyway.
 

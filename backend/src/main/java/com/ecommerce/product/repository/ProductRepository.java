@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Modifying;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,4 +28,8 @@ public interface ProductRepository extends JpaRepository<ProductEntity, Long>, J
 
     @Query(value = "select * from products where status = :status order by created_at desc limit :limit", nativeQuery = true)
     List<ProductEntity> findLatestByStatusNative(@Param("status") String status, @Param("limit") int limit);
+
+    @Modifying
+    @org.springframework.data.jpa.repository.Query(value = "UPDATE products SET stock = stock - :quantity, version = version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = :productId AND status = 'ACTIVE' AND stock >= :quantity", nativeQuery = true)
+    int decrementStockIfAvailable(@Param("productId") Long productId, @Param("quantity") int quantity);
 }

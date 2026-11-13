@@ -66,7 +66,7 @@ class CoreSchemaIntegrationTest {
         Integer migrationVersion = jdbcTemplate.queryForObject(
                 "select max(version::integer) from flyway_schema_history where success = true", Integer.class);
 
-        assertThat(migrationVersion).isEqualTo(6);
+        assertThat(migrationVersion).isEqualTo(7);
         assertThat(tableExists("users")).isTrue();
         assertThat(tableExists("categories")).isTrue();
         assertThat(tableExists("products")).isTrue();

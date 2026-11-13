@@ -12,4 +12,8 @@ public interface CartItemRepository extends JpaRepository<CartItemEntity, Long> 
     Optional<CartItemEntity> findByCartIdAndProductId(Long cartId, Long productId);
 
     boolean existsByProductId(Long productId);
+
+    Optional<CartItemEntity> findByIdAndCartId(Long id, Long cartId);
+
+    void deleteByCartId(Long cartId);
 }

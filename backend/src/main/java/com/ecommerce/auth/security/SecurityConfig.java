@@ -47,6 +47,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/health", "/api/v1/auth/**", "/api/v1/foundation/**").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/cart/**", "/api/v1/checkout", "/api/v1/orders/**").authenticated()
                         .requestMatchers("/api/v1/users/me").authenticated()
                         .anyRequest().permitAll())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
