@@ -15,15 +15,13 @@ Bộ khung dự án website thương mại điện tử dùng Java 17, Spring Bo
 Yêu cầu: JDK 17, Node.js/npm và Docker Desktop. Không cần cài Maven toàn hệ thống vì backend có Maven Wrapper.
 
 ```powershell
-# Khởi động PostgreSQL
 docker compose -f infra/docker-compose.yml up -d
 
-# Chạy backend
 cd backend
 Copy-Item .env.example .env -ErrorAction SilentlyContinue
 .\mvnw.cmd spring-boot:run
 
-# Terminal khác: chạy frontend
+# Terminal khác
 cd frontend
 Copy-Item .env.example .env -ErrorAction SilentlyContinue
 npm install
@@ -47,16 +45,51 @@ Backend đọc kết nối database từ biến môi trường trong [backend/.e
 - springdoc-openapi `2.8.13`
 - React `19.3.1`, Vite `8.3.8`, TypeScript `7.0.2`, Tailwind CSS `4.3.5`
 
-## Kết quả kiểm tra Phase 1 — 13/11/2026
+## Xác minh Phase 1 — 13/11/2026
 
-- `java -version` và `\.\mvnw.cmd -version`: Java 17.0.11; Maven Wrapper dùng Maven 3.10.0.
+- `java -version` và `.\mvnw.cmd -version`: Java 17.0.11; Maven Wrapper dùng Maven 3.10.0.
 - `docker compose config --quiet`: hợp lệ; PostgreSQL 16 Alpine đang `healthy` trên cổng 5432.
 - Flyway kết nối PostgreSQL thật và migration `V1__create_schema_metadata.sql` đã thành công.
 - `GET /api/v1/health`: HTTP 200, trả đủ `success`, `message`, `data`, `timestamp`.
-- Swagger redirect từ `/swagger-ui.html`: HTTP 302 → HTTP 200; `/v3/api-docs`: HTTP 200.
+- Swagger `/swagger-ui.html`: HTTP 302 → HTTP 200; `/v3/api-docs`: HTTP 200.
 - CORS preflight từ `http://localhost:5173` thành công.
 - `npm run build`: thành công; browser hiển thị `Backend: UP — Service is healthy` từ API thật qua Vite proxy.
-- Workspace hiện chưa có thư mục `.git`, do đó chưa thể chạy `git status` hoặc xác nhận tracked files. Root `.gitignore`, [backend/.gitignore](./backend/.gitignore) và [frontend/.gitignore](./frontend/.gitignore) loại trừ `.env`, `node_modules/`, `target/` và `dist/`.
+- Workspace hiện chưa có thư mục `.git`, nên chưa thể chạy `git status` hoặc xác nhận tracked files. Root `.gitignore`, [backend/.gitignore](./backend/.gitignore) và [frontend/.gitignore](./frontend/.gitignore) loại trừ `.env`, `node_modules/`, `target/` và `dist/`.
+
+## Phase 2 — Foundation
+
+Phase 2 bổ sung chuẩn API/error và validation nền tảng:
+
+- `ApiResponse<T>` gồm `success`, `code`, `message`, `data`, `timestamp`.
+- Global exception handler cho validation, malformed request, 404, conflict, business error và unexpected error.
+- MessageSource vi/en; mặc định `vi`, hỗ trợ `Accept-Language: en-US`.
+- `@ValidEnum` và DTO mẫu tại `/api/v1/foundation/validation-sample`.
+- CORS đọc từ `CORS_ALLOWED_ORIGINS`, mặc định `http://localhost:5173`.
+- Maven profiles `dev`, `test`, `prod` tương ứng Spring profiles.
+
+Ví dụ thành công:
+
+```json
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Validation succeeded",
+  "data": { "name": "Alice", "email": "alice@example.com", "status": "ACTIVE" },
+  "timestamp": "2026-11-13T09:53:21Z"
+}
+```
+
+Ví dụ lỗi validation:
+
+```json
+{
+  "success": false,
+  "code": "VALIDATION_ERROR",
+  "message": "Thông tin request không hợp lệ",
+  "data": { "email": "Email không đúng định dạng" },
+  "timestamp": "2026-11-13T09:53:22Z"
+}
+```
 
 ## Lộ trình
 

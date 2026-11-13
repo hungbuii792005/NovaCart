@@ -3,17 +3,20 @@
 | Phase | Trạng thái | Kiểm thử đã chạy | Còn lại |
 |---|---|---|---|
 | 00 Audit | Hoàn tất | Kiểm tra workspace, Java 17, Node/npm, Git, Docker và Maven Wrapper | Workspace chưa có Git repository để kiểm tra tracked files |
-| 01 Bootstrap | Hoàn tất | `mvnw.cmd clean test package`, `npm run build`, `docker compose config --quiet`, PostgreSQL health, Flyway V1, API health, Swagger/OpenAPI, CORS và browser flow frontend → backend | Chưa triển khai Phase 2 |
+| 01 Bootstrap | Hoàn tất | Backend tests, frontend build, Docker Compose, PostgreSQL, Flyway, Health API, Swagger/OpenAPI, CORS và browser flow | — |
+| 02 Foundation | Hoàn tất | `mvnw.cmd clean test`: 14 tests passed; frontend build; validation vi/en, enum, 404, CORS và OpenAPI runtime | Chưa triển khai Phase 3 |
 
-## Xác minh Phase 1 — 13/11/2026
+## Xác minh Phase 2 — 13/11/2026
 
-- Backend chạy bằng Java 17.0.11 và Spring Boot 3.5.7.
-- PostgreSQL 16 Alpine đang healthy trên `localhost:5432`.
-- Flyway đã validate và xác nhận schema version 1.
-- `GET /api/v1/health` trả HTTP 200 với JSON đúng contract.
-- Swagger UI và OpenAPI đều truy cập được.
-- Frontend build thành công và browser hiển thị trạng thái backend `UP` qua API thật.
-- CORS preflight từ `http://localhost:5173` thành công.
-- Không phát hiện file `.env` thật; chỉ có `.env.example`. Workspace chưa phải Git repository, nên trạng thái tracked files chưa thể kiểm chứng.
+- `ApiResponse<T>` đã có `success`, `code`, `message`, `data`, `timestamp`; Health API giữ nguyên các field cũ và bổ sung `code`.
+- `GlobalExceptionHandler` xử lý validation, malformed JSON, 404, resource not found, conflict, business exception và unexpected exception.
+- Response lỗi không trả stack trace hoặc message exception nhạy cảm.
+- DTO mẫu có `@NotBlank`, `@Email`, `@Size`, `@NotNull`, `@Valid`.
+- `@ValidEnum` đã test giá trị hợp lệ, không hợp lệ và null.
+- I18N có `messages_vi.properties`, `messages_en.properties` và `messages.properties`; locale mặc định vi, `Accept-Language: en-US` dùng English.
+- CORS dùng `CORS_ALLOWED_ORIGINS`, methods/headers được giới hạn rõ ràng cho development.
+- Swagger có API title/version/description, endpoint descriptions và response schema.
+- Maven profiles `dev`, `test`, `prod` khớp với Spring profiles.
+- Kết quả cuối: `Tests run: 14, Failures: 0, Errors: 0`, `BUILD SUCCESS`; `npm run build` PASS.
 
-Phase 2 chỉ bắt đầu sau khi người dùng xác nhận.
+Phase 2 hoàn thành. Không triển khai Phase 3 khi chưa có xác nhận của người dùng.
