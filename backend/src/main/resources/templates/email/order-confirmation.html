@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Xác nhận đơn hàng</title></head>
+<body style="font-family:Arial,sans-serif;color:#172033;line-height:1.6">
+<div style="max-width:640px;margin:auto;padding:24px">
+  <h1 style="color:#4338ca">Cảm ơn bạn đã đặt hàng tại NovaCart</h1>
+  <p>Email nhận hàng: <strong th:text="${recipientEmail}">customer@example.com</strong></p>
+  <p>Đơn hàng <strong th:text="|#${order.id()}|">#1</strong> đã được ghi nhận.</p>
+  <table style="width:100%;border-collapse:collapse">
+    <thead><tr><th style="text-align:left;border-bottom:1px solid #ddd">Sản phẩm</th><th style="text-align:right;border-bottom:1px solid #ddd">Thành tiền</th></tr></thead>
+    <tbody><tr th:each="item : ${order.items}"><td style="padding:8px 0" th:text="|${item.productName} × ${item.quantity}|">Sản phẩm × 1</td><td style="padding:8px 0;text-align:right" th:text="${item.lineTotal}">0.00</td></tr></tbody>
+  </table>
+  <p style="font-size:18px;text-align:right"><strong th:text="|Tổng tiền: ${order.totalAmount}|">Tổng tiền: 0.00</strong></p>
+  <p>Địa chỉ giao hàng: <span th:text="${order.shippingAddress}">Địa chỉ</span></p>
+  <p>Trạng thái hiện tại: <span th:text="${order.status}">PENDING</span></p>
+</div>
+</body>
+</html>

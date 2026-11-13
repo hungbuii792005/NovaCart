@@ -1,5 +1,14 @@
 # Progress log
 
+## Phase 10 — Email Integration
+
+- Thêm Spring Mail, Thymeleaf, EmailService và template `email/order-confirmation.html`.
+- Checkout phát `OrderConfirmationEvent`; listener chỉ gửi sau `AFTER_COMMIT`. SMTP failure không throw ngược về checkout.
+- Mailpit Docker thật đã nhận email sau checkout thành công: message count tăng từ 1 lên 2.
+- `EmailServiceTest`: 3/3 PASS; `OrderEmailTransactionTest`: 2/2 PASS; `EmailSmtpIntegrationTest`: 1/1 PASS khi `RUN_SMTP_INTEGRATION=true`.
+- Full Maven clean test: 54 test, 0 failure, 0 error, 1 SMTP test skipped khi không bật env, `BUILD SUCCESS`.
+- Phase 10 hoàn tất có giới hạn vì chưa có Outbox/retry bền vững; không triển khai Phase 11/12.
+
 ## Phase 9 — Admin Dashboard
 
 - Admin API gồm dashboard, product list, order list/detail/status transition và user list; tất cả yêu cầu role ADMIN.

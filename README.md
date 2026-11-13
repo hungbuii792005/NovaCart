@@ -1,5 +1,21 @@
 # Ecommerce Fullstack
 
+## Phase 10 — Email Integration cơ bản
+
+- Spring Mail + Thymeleaf gửi email xác nhận đơn hàng bằng HTML template tiếng Việt.
+- Checkout publish event trong transaction; `OrderEmailListener` dùng `@TransactionalEventListener(AFTER_COMMIT)`, vì vậy rollback không gửi email.
+- Lỗi SMTP chỉ ghi warning và không làm mất đơn hàng đã commit.
+- Mailpit chạy bằng Docker Compose: SMTP `localhost:1025`, UI `http://localhost:8025`.
+- Cấu hình qua environment: `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `EMAIL_ENABLED`, `EMAIL_FROM`.
+
+Chạy Mailpit: `docker compose -f infra/docker-compose.yml up -d mailpit`.
+
+Bật email local bằng `EMAIL_ENABLED=true`, `MAIL_HOST=localhost`, `MAIL_PORT=1025`, `EMAIL_FROM=no-reply@ecommerce.local` trước khi chạy backend.
+
+SMTP integration test: đặt `RUN_SMTP_INTEGRATION=true` rồi chạy `.\mvnw.cmd -Dtest=EmailSmtpIntegrationTest test`.
+
+Phase 10 không có hàng đợi bền vững, retry worker hoặc outbox; nếu ứng dụng gặp sự cố sau commit nhưng trước khi SMTP gửi thành công, email có thể bị mất.
+
 ## Phase 9 — Admin Dashboard
 
 Phase 9 bổ sung Admin Dashboard kết nối backend/PostgreSQL thật.

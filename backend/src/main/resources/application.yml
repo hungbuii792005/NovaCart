@@ -7,6 +7,14 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/ecommerce}
     username: ${DB_USERNAME:ecommerce}
     password: ${DB_PASSWORD:ecommerce}
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
   jpa:
     open-in-view: false
     hibernate:
@@ -50,3 +58,6 @@ app:
       enabled: ${APP_ADMIN_PROVISIONING_ENABLED:false}
       email: ${APP_ADMIN_EMAIL:}
       password: ${APP_ADMIN_PASSWORD:}
+  email:
+    enabled: ${EMAIL_ENABLED:false}
+    from: ${EMAIL_FROM:no-reply@ecommerce.local}
