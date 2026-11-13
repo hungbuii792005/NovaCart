@@ -60,3 +60,59 @@ Các mã lỗi nền tảng:
 Ngôn ngữ mặc định là tiếng Việt. Header `Accept-Language: en-US` trả message tiếng Anh; nếu không có bản dịch, hệ thống fallback về bundle mặc định.
 
 Swagger UI: `http://localhost:8080/swagger-ui.html`.
+
+## Authentication Phase 4
+
+### POST `/api/v1/auth/register`
+
+Request:
+
+```json
+{
+  "email": "alice@example.com",
+  "password": "Password123!",
+  "displayName": "Alice"
+}
+```
+
+Public registration always returns role `CUSTOMER`; request không có field role.
+
+### POST `/api/v1/auth/login`
+
+```json
+{
+  "email": "alice@example.com",
+  "password": "Password123!"
+}
+```
+
+Success response không chứa password hash:
+
+```json
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Login succeeded",
+  "data": {
+    "accessToken": "<jwt>",
+    "tokenType": "Bearer",
+    "expiresIn": 900,
+    "user": {
+      "id": 1,
+      "email": "alice@example.com",
+      "displayName": "Alice",
+      "status": "ACTIVE",
+      "roles": ["CUSTOMER"]
+    }
+  },
+  "timestamp": "2026-11-13T10:00:00Z"
+}
+```
+
+### GET `/api/v1/users/me`
+
+Header: `Authorization: Bearer <accessToken>`.
+
+Không có token hoặc token hết hạn trả `401 UNAUTHORIZED`; CUSTOMER truy cập `/api/v1/admin/**` trả `403 FORBIDDEN`.
+
+Refresh token chưa thuộc phạm vi Phase 4; client đăng nhập lại khi access token hết hạn.

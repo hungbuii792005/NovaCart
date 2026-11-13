@@ -97,6 +97,27 @@ Phase 3 đã tạo migration V2, Entity và Repository cho `users`, `categories`
 
 Phase này chưa tạo `roles`, `addresses`, authentication, REST CRUD, cart service hoặc checkout. `roles` thuộc Phase 4; shipping address được lưu snapshot trong order để bảo toàn lịch sử.
 
+## Phase 4 — Authentication và Authorization
+
+Phase 4 bổ sung Spring Security 6 stateless, BCrypt, JWT access token 15 phút và role `CUSTOMER`/`ADMIN`.
+
+Thiết lập secret trước khi chạy auth:
+
+```powershell
+$env:JWT_SECRET = "generate-a-random-secret-with-at-least-32-characters"
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+Endpoint:
+
+- `POST /api/v1/auth/register`: public, luôn cấp `CUSTOMER`.
+- `POST /api/v1/auth/login`: public, trả JWT access token.
+- `GET /api/v1/users/me`: yêu cầu `Authorization: Bearer <token>`.
+- `/api/v1/admin/**`: yêu cầu role `ADMIN`.
+
+Phase này chưa triển khai refresh token; access token hết hạn sau 900 giây và client cần đăng nhập lại. JWT secret chỉ đọc từ `JWT_SECRET`, không commit `.env` hoặc secret thật.
+
 ## Lộ trình
 
 Chạy từng phase theo thứ tự trong [prompts/](./prompts/). Chỉ bắt đầu Phase 2 sau khi xác nhận với người dùng.

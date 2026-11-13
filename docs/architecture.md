@@ -18,3 +18,13 @@ Phase 3 bổ sung các aggregate/table core: users, categories, products, produc
 - `roles` dành cho Phase 4; `addresses` chưa tạo vì order lưu shipping snapshot.
 
 Chi tiết ERD và Data Dictionary nằm trong [database-erd.md](./database-erd.md).
+
+## Authentication
+
+- `auth/controller` nhận DTO và trả `ApiResponse`, không trả Entity.
+- `AuthenticationService` đăng ký với BCrypt, cấp CUSTOMER mặc định, login qua `AuthenticationManager` và cấp JWT.
+- `JwtAuthenticationFilter` xác thực Bearer token cho mỗi request; session policy là STATELESS.
+- JWT access token có hạn 900 giây; secret lấy từ `JWT_SECRET` và không có default secret trong source.
+- `GET /api/v1/users/me` dùng subject email từ token để chống IDOR.
+- `/api/v1/admin/**` yêu cầu `ROLE_ADMIN`; không có admin account mặc định.
+- Refresh token để phase sau vì đề cương chưa bắt buộc.

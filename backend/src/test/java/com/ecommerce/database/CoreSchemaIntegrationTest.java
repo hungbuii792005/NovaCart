@@ -62,11 +62,11 @@ class CoreSchemaIntegrationTest {
     private OrderItemRepository orderItemRepository;
 
     @Test
-    void flywayV2CreatedExpectedTables() {
+    void flywayV3CreatedExpectedRolesAndAuthSchema() {
         Integer migrationVersion = jdbcTemplate.queryForObject(
                 "select max(version::integer) from flyway_schema_history where success = true", Integer.class);
 
-        assertThat(migrationVersion).isEqualTo(2);
+        assertThat(migrationVersion).isEqualTo(3);
         assertThat(tableExists("users")).isTrue();
         assertThat(tableExists("categories")).isTrue();
         assertThat(tableExists("products")).isTrue();
@@ -75,6 +75,9 @@ class CoreSchemaIntegrationTest {
         assertThat(tableExists("cart_items")).isTrue();
         assertThat(tableExists("orders")).isTrue();
         assertThat(tableExists("order_items")).isTrue();
+        assertThat(tableExists("roles")).isTrue();
+        assertThat(tableExists("user_roles")).isTrue();
+        assertThat(jdbcTemplate.queryForObject("select count(*) from roles", Integer.class)).isEqualTo(2);
     }
 
     @Test
