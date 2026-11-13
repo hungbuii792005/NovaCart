@@ -151,3 +151,25 @@ Pagination response:
 ```
 
 Invalid sort trả `422 BUSINESS_ERROR`; anonymous write trả `401 UNAUTHORIZED`; CUSTOMER write trả `403 FORBIDDEN`. Category đang có product trả `409 CONFLICT` và không bị xóa.
+
+## Product Search/Filter Phase 6
+
+Mở rộng endpoint hiện có:
+
+```text
+GET /api/v1/products?keyword=phone&categoryId=1&categorySlug=electronics&minPrice=100&maxPrice=1000&status=ACTIVE&page=0&size=20&sort=price,ASC
+```
+
+Query parameters đều optional:
+
+| Parameter | Ý nghĩa |
+|---|---|
+| `keyword` | Tìm không phân biệt hoa thường trong product name/SKU; whitespace rỗng được bỏ qua |
+| `categoryId` | Lọc theo category ID; category không tồn tại trả 404 |
+| `categorySlug` | Lọc theo category slug; category không tồn tại trả 404 |
+| `minPrice`/`maxPrice` | Khoảng giá không âm, `minPrice <= maxPrice` |
+| `status` | Public chỉ cho phép `ACTIVE`; mặc định ACTIVE |
+| `page`/`size` | Pagination; size tối đa 100 |
+| `sort` | Whitelist field + ASC/DESC, có id tie-breaker |
+
+Search dùng JPA Specification/Criteria predicates, không nối SQL. Response giữ nguyên metadata `content`, `page`, `size`, `totalElements`, `totalPages`, `sort` của Phase 5.

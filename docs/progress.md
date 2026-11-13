@@ -7,21 +7,21 @@
 | 02 Foundation | Hoàn tất | 14 backend tests, frontend build, validation vi/en, enum, 404, CORS và OpenAPI runtime | — |
 | 03 Database ERD | Hoàn tất | Flyway V2 trên PostgreSQL, JPA validate, 17 backend tests, repository/constraint integration tests | — |
 | 04 User Auth | Hoàn tất | Flyway V3 PostgreSQL, authentication integration tests, JWT/401/403/role tests, 24 tests | — |
-| 05 Catalog CRUD | Hoàn tất | Flyway V4 PostgreSQL, 32 backend tests, service/controller/repository/constraint/pagination/security tests, frontend build | Chưa triển khai Phase 6 |
+| 05 Catalog CRUD | Hoàn tất | Flyway V4/V5 PostgreSQL, 32 backend tests, service/controller/repository/constraint/pagination/security tests, frontend build | — |
+| 06 Search/Filter | Hoàn tất | Flyway V6 PostgreSQL, Specification integration tests, 38 backend tests, frontend build, SQL-like input/security visibility checks | Chưa triển khai Phase 7 |
 
-## Xác minh Phase 5 — 13/11/2026
+## Xác minh Phase 6 — 13/11/2026
 
-- Đã kiểm tra Entity/Repository/foundation hiện có; không tạo trùng Category/Product/ProductImage.
-- Schema thiếu SKU và unique category name nên tạo migration mới V4/V5, không sửa V1–V3.
-- Category/Product DTO, Mapper, Service, Controller đã hoàn thành.
-- Public GET; ADMIN-only POST/PUT/DELETE; anonymous write 401 và CUSTOMER write 403.
-- Pagination page/size/sort có whitelist, size tối đa 100; không triển khai search/filter Phase 6.
-- Product dùng BigDecimal, price/stock không âm, SKU/slug unique, image URL validate.
-- Category đang có product không thể xóa; product đang trong cart không thể xóa.
-- Product list batch-load images để tránh N+1; không trả JPA Entity trực tiếp.
-- Repository có JPQL detail query và native latest-products query, đều được test.
-- Flyway PostgreSQL thật hiện ở schema version 5; `ddl-auto=validate` pass.
-- Kết quả cuối: `Tests run: 32, Failures: 0, Errors: 0`, `BUILD SUCCESS`.
-- Frontend `npm run build`: PASS; không triển khai Cart, Checkout, Redis, Kafka hoặc Phase 6.
+- Đã kiểm tra Product Entity/Category Entity/Repository/Service/Controller và mở rộng API hiện có, không tạo API trùng.
+- `ProductSpecification` dùng Spring Data JPA Specification/Criteria cho keyword, categoryId/categorySlug, price range và status.
+- Keyword không phân biệt hoa thường; whitespace rỗng bỏ qua; input SQL-like được bind như giá trị, không nối SQL.
+- Public search luôn thêm `status = ACTIVE`; sản phẩm INACTIVE không xuất hiện.
+- Category không tồn tại trả 404; giá âm hoặc range ngược trả 422; sort/page size dùng whitelist/giới hạn.
+- Pagination thêm `id ASC` tie-breaker để kết quả ổn định khi trùng giá/tên.
+- Migration mới [V6__add_product_search_indexes.sql](../backend/src/main/resources/db/migration/V6__add_product_search_indexes.sql) tạo `pg_trgm` lower-name/SKU indexes và composite category/status/price index.
+- PostgreSQL thật đã validate và áp dụng Flyway đến schema version 6; V5 expression index không bị sửa.
+- H2 test profile target V4 để không che giấu PostgreSQL V5/V6; search integration test chạy profile dev trên PostgreSQL thật.
+- Kết quả cuối: `Tests run: 38, Failures: 0, Errors: 0`, `MavenExit=0`; `npm run build` PASS.
+- Không triển khai Cart, Checkout, Redis, Kafka, Frontend UI hoặc Phase 7.
 
-Phase 5 hoàn thành. Không triển khai Phase 6 khi chưa có xác nhận của người dùng.
+Phase 6 hoàn thành. Không triển khai Phase 7 khi chưa có xác nhận của người dùng.

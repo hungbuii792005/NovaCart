@@ -7,6 +7,8 @@ import com.ecommerce.product.dto.ProductResponse;
 import com.ecommerce.product.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import com.ecommerce.product.entity.ProductStatus;
+import java.math.BigDecimal;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,10 +34,17 @@ public class ProductController {
     @GetMapping
     @Operation(summary = "List products", description = "Public paginated product list with whitelist sorting; advanced search is Phase 6.")
     public ApiResponse<PageResponse<ProductResponse>> findAll(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String categorySlug,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) ProductStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "createdAt,DESC") String sort) {
-        return ApiResponse.success("Products retrieved", productService.findAll(page, size, sort));
+        return ApiResponse.success("Products retrieved", productService.findAll(keyword, categoryId, categorySlug,
+                minPrice, maxPrice, status, page, size, sort));
     }
 
     @GetMapping("/{id}")

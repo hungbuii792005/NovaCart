@@ -16,9 +16,11 @@ import com.ecommerce.product.dto.ProductRequest;
 import com.ecommerce.product.dto.ProductResponse;
 import com.ecommerce.product.entity.ProductEntity;
 import com.ecommerce.product.entity.ProductImageEntity;
+import com.ecommerce.product.entity.ProductStatus;
 import com.ecommerce.product.mapper.ProductMapper;
 import com.ecommerce.product.repository.ProductImageRepository;
 import com.ecommerce.product.repository.ProductRepository;
+import com.ecommerce.product.specification.ProductSpecification;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -59,8 +61,28 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<ProductResponse> findAll(int page, int size, String sort) {
-        var result = productRepository.findAll(pageable(page, size, sort));
+    public PageResponse<ProductResponse> findAll(String keyword, Long categoryId, String categorySlug,
+                                                 java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice,
+                                                 ProductStatus status, int page, int size, String sort) {
+        validateFilters(keyword, categoryId, categorySlug, minPrice, maxPrice, status);
+        var specification = ProductSpecification.publiclyVisible();
+        if (keyword != null && !keyword.isBlank()) {
+            specification = specification.and(ProductSpecification.keyword(keyword));
+        }
+        if (categoryId != null) {
+            specification = specification.and(ProductSpecification.categoryId(categoryId));
+        }
+        if (categorySlug != null && !categorySlug.isBlank()) {
+            specification = specification.and(ProductSpecification.categorySlug(categorySlug));
+        }
+        if (minPrice != null) {
+            specification = specification.and(ProductSpecification.priceGreaterThanOrEqual(minPrice));
+        }
+        if (maxPrice != null) {
+            specification = specification.and(ProductSpecification.priceLessThanOrEqual(maxPrice));
+        }
+
+        var result = productRepository.findAll(specification, pageable(page, size, sort));
         List<ProductEntity> products = result.getContent();
         Map<Long, List<ProductImageEntity>> imagesByProduct = products.isEmpty() ? Map.of() : productImageRepository
                 .findByProductIdInOrderByProductIdAscSortOrderAsc(products.stream().map(ProductEntity::getId).toList())
@@ -146,6 +168,25 @@ public class ProductServiceImpl implements ProductService {
         if (direction == null) {
             throw new BusinessException("pagination.invalidSort");
         }
-        return PageRequest.of(page, size, Sort.by(direction, parts[0]));
+        return PageRequest.of(page, size, Sort.by(direction, parts[0]).and(Sort.by(Sort.Direction.ASC, "id")));
+    }
+
+    private void validateFilters(String keyword, Long categoryId, String categorySlug,
+                                 java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice, ProductStatus status) {
+        if (minPrice != null && minPrice.signum() < 0 || maxPrice != null && maxPrice.signum() < 0) {
+            throw new BusinessException("product.priceFilterNonNegative");
+        }
+        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+            throw new BusinessException("product.priceFilterRange");
+        }
+        if (categoryId != null && !categoryRepository.existsById(categoryId)) {
+            throw new ResourceNotFoundException("category.notFound");
+        }
+        if (categorySlug != null && !categorySlug.isBlank() && !categoryRepository.existsBySlug(categorySlug.trim())) {
+            throw new ResourceNotFoundException("category.notFound");
+        }
+        if (status != null && status != ProductStatus.ACTIVE) {
+            throw new BusinessException("product.publicOnlyActive");
+        }
     }
 }

@@ -37,3 +37,11 @@ Chi tiết ERD và Data Dictionary nằm trong [database-erd.md](./database-erd.
 - Product list batch-load ProductImage theo product IDs để tránh N+1.
 - Product delete kiểm tra cart reference; Category delete kiểm tra product reference.
 - Product images không dùng JPA cascade nguy hiểm; update xóa ảnh cũ rồi flush trước khi insert ảnh mới trong cùng transaction.
+
+## Search và filtering
+
+- `ProductSpecification` tạo predicates động cho keyword, category ID/slug, price range và public status.
+- Product public endpoint luôn thêm predicate `status = ACTIVE`; status hidden không thể lộ qua query.
+- `JpaSpecificationExecutor` giữ query type-safe; không ghép chuỗi SQL từ input.
+- V6 tạo PostgreSQL `pg_trgm` indexes trên `lower(name)`/`lower(sku)` và composite index cho category/status/price.
+- Product pagination dùng sort whitelist và `id ASC` tie-breaker.

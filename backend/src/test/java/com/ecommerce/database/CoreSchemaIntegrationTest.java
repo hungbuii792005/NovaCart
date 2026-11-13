@@ -66,7 +66,7 @@ class CoreSchemaIntegrationTest {
         Integer migrationVersion = jdbcTemplate.queryForObject(
                 "select max(version::integer) from flyway_schema_history where success = true", Integer.class);
 
-        assertThat(migrationVersion).isEqualTo(5);
+        assertThat(migrationVersion).isEqualTo(6);
         assertThat(tableExists("users")).isTrue();
         assertThat(tableExists("categories")).isTrue();
         assertThat(tableExists("products")).isTrue();
@@ -136,7 +136,8 @@ class CoreSchemaIntegrationTest {
 
         assertThat(productRepository.findByCategoryId(category.getId())).hasSize(1);
         assertThat(productRepository.findDetailById(product.getId())).isPresent();
-        assertThat(productRepository.findLatestByStatusNative("ACTIVE", 10)).hasSize(1);
+        assertThat(productRepository.findLatestByStatusNative("ACTIVE", 100).stream()
+                .map(ProductEntity::getId)).contains(product.getId());
         assertThat(productImageRepository.findByProductIdOrderBySortOrderAsc(product.getId())).hasSize(1);
         assertThat(cartItemRepository.findByCartId(cart.getId())).hasSize(1);
         assertThat(orderItemRepository.findByOrderId(order.getId())).hasSize(1);

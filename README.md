@@ -157,6 +157,22 @@ Ví dụ tạo product:
 }
 ```
 
+## Phase 6 — Product Search/Filter
+
+Mở rộng `GET /api/v1/products` bằng Spring Data JPA Specification:
+
+```text
+GET /api/v1/products?keyword=phone&categorySlug=electronics&minPrice=100&maxPrice=1000&status=ACTIVE&page=0&size=20&sort=price,ASC
+```
+
+- Keyword không phân biệt hoa thường trên `name` và `sku`.
+- Có thể kết hợp keyword, categoryId/categorySlug, minPrice/maxPrice.
+- Public search luôn giới hạn sản phẩm `ACTIVE`; không làm lộ sản phẩm hidden.
+- `minPrice <= maxPrice`, giá không âm, page size tối đa 100.
+- Sort whitelist và thêm `id ASC` làm tie-breaker để phân trang ổn định.
+- Không nối SQL string từ input; không triển khai Elasticsearch/Redis/Kafka.
+- Migration V6 thêm PostgreSQL `pg_trgm` indexes cho lower name/SKU và composite category/status/price index.
+
 ## Lộ trình
 
 Chạy từng phase theo thứ tự trong [prompts/](./prompts/). Chỉ bắt đầu Phase 2 sau khi xác nhận với người dùng.
