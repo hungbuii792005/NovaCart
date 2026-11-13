@@ -9,7 +9,26 @@
 | 04 User Auth | Hoàn tất | Flyway V3 PostgreSQL, authentication integration tests, JWT/401/403/role tests, 24 tests | — |
 | 05 Catalog CRUD | Hoàn tất | Flyway V4/V5 PostgreSQL, 32 backend tests, service/controller/repository/constraint/pagination/security tests, frontend build | — |
 | 06 Search/Filter | Hoàn tất | Flyway V6 PostgreSQL, Specification integration tests, 38 backend tests, frontend build, SQL-like input/security visibility checks | — |
-| 07 Cart/Checkout | Hoàn tất | Flyway V7 PostgreSQL, cart/checkout/order integration tests, rollback/idempotency/ownership/concurrent atomic stock, 43 backend tests, frontend build | Chưa triển khai Phase 8 |
+| 07 Cart/Checkout | Hoàn tất | Flyway V7 PostgreSQL, cart/checkout/order integration tests, rollback/idempotency/ownership/concurrent atomic stock, 43 backend tests, frontend build | — |
+| 08 Frontend Customer | Hoàn tất có giới hạn | Address API ownership tests, 46 backend tests, Playwright 7/7 Chromium E2E, frontend build/lint; frontend dùng API thật | Token chỉ giữ trong memory; report runtime không commit |
+
+## Xác minh E2E Phase 8 — 13/11/2026
+
+- Browser Chromium tích hợp, frontend `http://localhost:5173`, backend `http://localhost:8080`, PostgreSQL 16 Docker thật, Flyway schema version 7.
+- PASS: đăng ký CUSTOMER UUID riêng, đăng nhập, đăng xuất, protected route, product list/detail, search `SearchAlpha`, filter/sort và pagination.
+- PASS: thêm sản phẩm vào cart, tăng số lượng 1 → 2, tổng tiền backend 200 → 400, thêm/chọn address, checkout COD, order detail và order history.
+- PASS: browser fetch thật trả 401 khi không token, 403 khi CUSTOMER gọi admin path, 400 validation và 422 khi thêm product stock 0.
+- PASS: mobile 375×812 và desktop 1440×900 không có horizontal overflow. Sau khi sửa DTO mapping pagination/order, public flow không có console error, request failure hoặc page error.
+- Đã sửa hai lỗi frontend phát hiện trong E2E: pagination dùng nhầm `first/last` thay vì mapping `page/totalPages`; orders đọc nhầm Page trong khi backend trả mảng `OrderResponse[]`.
+- CORS: cả `localhost:5173` và `127.0.0.1:5173` PASS sau khi bổ sung cả hai origin vào giá trị development mặc định; `CORS_ALLOWED_ORIGINS` vẫn có thể ghi đè bằng biến môi trường.
+
+## Playwright E2E artifacts — Phase 8
+
+- Config: `frontend/playwright.config.ts`; specs: `frontend/e2e/auth.spec.ts`, `frontend/e2e/catalog.spec.ts`, `frontend/e2e/shopping.spec.ts`.
+- Lệnh: `cd frontend; npm run test:e2e`.
+- Kết quả thực tế: `7 passed (10.1s)`, exit code 0, Chromium, 1 worker, không mock API.
+- Cấu hình `screenshot: only-on-failure`, `trace: retain-on-failure`, `video: retain-on-failure`; artifact được tạo khi lần chạy lỗi và bị ignore bởi Git.
+- Đã sửa lỗi trong quá trình E2E: mapping pagination/order response, Address query cache sau create/update, và selector test không phù hợp với native form validation.
 
 ## Xác minh Phase 7 — 13/11/2026
 

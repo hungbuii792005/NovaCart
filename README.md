@@ -190,4 +190,18 @@ Address CRUD chưa thuộc Phase 7; checkout yêu cầu `addressId` thuộc user
 
 ## Lộ trình
 
+## Phase 8 — Frontend customer và Address API
+
+Phase 8 đã bổ sung Address CRUD bảo vệ bằng JWT:
+
+- `GET/POST /api/v1/addresses`, `PUT/DELETE /api/v1/addresses/{id}`.
+- Mọi truy vấn địa chỉ đều giới hạn theo user hiện tại; checkout tiếp tục kiểm tra ownership của `addressId`.
+- Frontend có các route `/`, `/login`, `/register`, `/profile`, `/products`, `/products/:id`, `/cart`, `/addresses`, `/checkout`, `/orders` và `/orders/:id`.
+- Frontend dùng Axios + Vite proxy tới backend thật, không dùng mock data. JWT chỉ giữ trong memory của phiên trình duyệt, vì vậy reload trang sẽ yêu cầu đăng nhập lại; đây là lựa chọn an toàn hơn localStorage cho phạm vi demo hiện tại.
+- Chạy frontend: `cd frontend; npm install; npm run dev`. Build: `npm run build`; kiểm tra lint: `npm run lint`.
+- Chạy backend: `cd backend; .\\mvnw.cmd spring-boot:run`; API tại `http://localhost:8080`, Swagger tại `http://localhost:8080/swagger-ui.html`.
+- E2E Playwright: cần khởi động PostgreSQL và backend với `JWT_SECRET` hợp lệ, sau đó chạy `cd frontend; npx playwright install chromium; npm run test:e2e`. Test dùng API/backend thật, tạo user test bằng UUID runtime, screenshot/trace/video chỉ lưu khi test thất bại. Xem report local bằng `npx playwright show-report playwright-report`.
+
+Kết quả xác minh Phase 8 ngày 13/11/2026: `mvnw test` chạy 46 test, 0 failure, 0 error, `BUILD SUCCESS`, `MavenExit=0`; Address test xác minh trên PostgreSQL 16. `npm run build` pass; `npm run lint` exit 0 với 3 warning không chặn build. Playwright `npm run test:e2e` chạy 7/7 test PASS trên Chromium với backend/PostgreSQL thật; các negative check 401/403/400/422 cũng đã được xác minh. Artifact `playwright-report/` và `test-results/` được ignore, không commit.
+
 Chạy từng phase theo thứ tự trong [prompts/](./prompts/). Chỉ bắt đầu Phase 2 sau khi xác nhận với người dùng.
