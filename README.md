@@ -1,5 +1,11 @@
 # Ecommerce Fullstack
 
+Trang Admin Products hỗ trợ thêm, thay và bỏ ảnh bằng URL hoặc đường dẫn `/products/`. Catalog demo có 10 sản phẩm bổ sung trong ba danh mục và ảnh cục bộ. Xem [cách nạp dữ liệu demo](./docs/demo-guide.md#nạp-catalog-demo).
+
+## Debug sau Phase 13
+
+Kết quả tái hiện, bản sửa và bằng chứng Chromium/PostgreSQL của đợt kiểm thử ngày 20/11/2026 có trong [báo cáo debug](./docs/full-debug-report.md). Khi chạy suite E2E, dùng database QA và ADMIN provisioned trong profile `dev`. Hướng dẫn khởi chạy nằm trong [demo guide](./docs/demo-guide.md).
+
 ## Phase 13 — Final QA
 
 Final QA đã kiểm tra backend regression, frontend build/lint, Playwright E2E, PostgreSQL/Flyway, Redis, Kafka, Mailpit, Swagger, security cơ bản và Docker Compose. Xem [docs/final-qa-report.md](./docs/final-qa-report.md) và [docs/demo-guide.md](./docs/demo-guide.md).
@@ -41,6 +47,7 @@ Sau checkout thành công, kiểm tra log producer/consumer có cùng `orderId` 
 - Spring Cache/Redis được bật với TTL product detail mặc định 600 giây (`PRODUCT_DETAIL_CACHE_TTL_SECONDS`).
 - Cache duy nhất dữ liệu công khai `GET /api/v1/products/{id}` với key `product-detail::{id}` và JSON serializer typed cho `ProductResponse`.
 - Product/Category create, update, delete phát invalidation event sau commit; Product detail bị evict theo ID, Category thay đổi sẽ clear product-detail cache.
+- Checkout evict product detail theo sản phẩm có tồn kho thay đổi sau commit.
 - Redis lỗi đọc/ghi/evict được xử lý bởi `CacheErrorHandler`; API fallback PostgreSQL. Checkout, tồn kho, JWT, email và dữ liệu riêng tư không dùng Redis.
 
 Chạy Redis:

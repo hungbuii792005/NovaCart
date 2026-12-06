@@ -1,0 +1,63 @@
+@startuml
+title Sơ đồ triển khai hệ thống
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam monochrome false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #182B3A
+skinparam titleFontSize 22
+skinparam titleFontColor #182B3A
+skinparam ArrowColor #435E73
+skinparam BorderColor #6B8292
+skinparam roundcorner 8
+skinparam packageBackgroundColor #F7FAFC
+skinparam packageBorderColor #8DA2B0
+skinparam rectangleBackgroundColor #F0F5F8
+skinparam rectangleBorderColor #6B8292
+skinparam usecaseBackgroundColor #E9F2F7
+skinparam usecaseBorderColor #6B8292
+skinparam classBackgroundColor #F6F9FB
+skinparam classHeaderBackgroundColor #E1ECF3
+skinparam classBorderColor #6B8292
+skinparam activityBackgroundColor #EDF4F8
+skinparam activityBorderColor #6B8292
+skinparam activityDiamondBackgroundColor #F3F6F8
+skinparam activityDiamondBorderColor #6B8292
+skinparam participantBackgroundColor #E4EFF5
+skinparam participantBorderColor #6B8292
+skinparam databaseBackgroundColor #EAF3F7
+skinparam databaseBorderColor #6B8292
+skinparam noteBackgroundColor #F6F8FB
+skinparam noteBorderColor #9EAEB9
+
+top to bottom direction
+node "Máy phát triển · Windows host" {
+  node "Trình duyệt" as B
+  node "Vite dev server\nReact Frontend · localhost:5173" as V
+  node "JVM Java 17 trên host\nSpring Boot · localhost:8080" as A
+  node "Docker Desktop · Linux Engine" as DOCKER {
+    frame "Docker Compose · mạng infra_default" {
+      node "PostgreSQL container\npostgres:16-alpine\nJDBC :5432" as PG
+      node "Redis container\nredis:7.4-alpine\nRedis :6379" as RED
+      node "Kafka KRaft container\napache/kafka:3.9.1\nKafka :9092" as K
+      node "Mailpit container\naxllent/mailpit:v1.27\nSMTP :1025 · UI :8025" as M
+      RED -[hidden]right- PG
+      PG -[hidden]right- K
+      K -[hidden]right- M
+    }
+  }
+}
+B -down-> V : HTTP 5173
+V -down-> A : Proxy /api → HTTP 8080
+A -down-> DOCKER : Kết nối dịch vụ qua\ncổng publish 127.0.0.1
+note bottom of PG : Volume Compose postgres_data
+note bottom of K
+  Broker quảng bá localhost:9092.
+  Listener controller :9093 nội bộ.
+end note
+note bottom of M
+  Trình duyệt mở Mailpit UI
+  tại 127.0.0.1:8025.
+end note
+@enduml

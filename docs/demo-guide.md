@@ -38,6 +38,18 @@ URLs:
 7. Mở Mailpit xem email xác nhận HTML.
 8. Xem Order history/detail.
 
+### Nạp catalog demo
+
+Sau khi PostgreSQL đã chạy và backend đã áp dụng Flyway, chạy lệnh sau từ thư mục gốc trong PowerShell. Script nạp dữ liệu vào database local mặc định `ecommerce`. SKU và slug hiện có được giữ lại khi chạy lại.
+
+```powershell
+$OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+Get-Content infra/demo-catalog.sql -Raw -Encoding UTF8 |
+  docker --context desktop-linux compose -f infra/docker-compose.yml exec -T postgres psql -U ecommerce -d ecommerce -v ON_ERROR_STOP=1
+```
+
+Tại **Admin → Products**, bấm **Sửa** để đổi đường dẫn hoặc mô tả ảnh, hoặc dùng **Thêm ảnh** để thêm dòng. Ảnh đầu tiên hiển thị trên card và trang chi tiết. Tại **Admin → Categories**, đổi trạng thái để điều chỉnh danh mục xuất hiện trong bộ lọc.
+
 ## 3. Redis demo
 
 ```powershell

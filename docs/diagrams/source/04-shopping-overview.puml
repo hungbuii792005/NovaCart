@@ -1,0 +1,54 @@
+@startuml
+title Quy trình mua hàng — Bản rút gọn
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam monochrome false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #182B3A
+skinparam titleFontSize 22
+skinparam titleFontColor #182B3A
+skinparam ArrowColor #435E73
+skinparam BorderColor #6B8292
+skinparam roundcorner 8
+skinparam packageBackgroundColor #F7FAFC
+skinparam packageBorderColor #8DA2B0
+skinparam rectangleBackgroundColor #F0F5F8
+skinparam rectangleBorderColor #6B8292
+skinparam usecaseBackgroundColor #E9F2F7
+skinparam usecaseBorderColor #6B8292
+skinparam classBackgroundColor #F6F9FB
+skinparam classHeaderBackgroundColor #E1ECF3
+skinparam classBorderColor #6B8292
+skinparam activityBackgroundColor #EDF4F8
+skinparam activityBorderColor #6B8292
+skinparam activityDiamondBackgroundColor #F3F6F8
+skinparam activityDiamondBorderColor #6B8292
+skinparam participantBackgroundColor #E4EFF5
+skinparam participantBorderColor #6B8292
+skinparam databaseBackgroundColor #EAF3F7
+skinparam databaseBorderColor #6B8292
+skinparam noteBackgroundColor #F6F8FB
+skinparam noteBorderColor #9EAEB9
+
+start
+:Tìm, lọc và chọn sản phẩm;
+if (Đã đăng nhập?) then (Có)
+else (Chưa)
+  :Đăng nhập và quay lại catalog;
+endif
+:Thêm sản phẩm vào giỏ;
+if (Có hàng trong giỏ?) then (Có)
+  :Chọn hoặc tạo địa chỉ giao hàng;
+  :Xác nhận đặt COD;
+  if (Request và nghiệp vụ hợp lệ?) then (Có)
+    :Trừ tồn, lưu đơn, xóa dòng giỏ\nvà commit;
+    :Mở chi tiết đơn;
+  else (Không)
+    :Báo thiếu tồn, sai địa chỉ\nhoặc dữ liệu không hợp lệ;
+  endif
+else (Không)
+  :Hiện giỏ trống hoặc lỗi thêm;
+endif
+stop
+@enduml

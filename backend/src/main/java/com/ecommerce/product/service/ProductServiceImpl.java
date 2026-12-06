@@ -132,6 +132,7 @@ public class ProductServiceImpl implements ProductService {
     @Cacheable(cacheNames = "product-detail", key = "#id", unless = "#result == null || #result.status().name() != 'ACTIVE'")
     public ProductResponse findById(Long id) {
         ProductEntity product = productRepository.findDetailById(id)
+                .filter(item -> item.getStatus() == ProductStatus.ACTIVE)
                 .orElseThrow(() -> new ResourceNotFoundException("product.notFound"));
         return response(product);
     }
@@ -144,9 +145,11 @@ public class ProductServiceImpl implements ProductService {
         ensureUnique(request.slug(), request.sku(), id);
         product.setCategory(category(request.categoryId()));
         productMapper.updateEntity(product, request);
-        productImageRepository.deleteByProductId(id);
-        productImageRepository.flush();
-        saveImages(product, request);
+        if (request.images() != null) {
+            productImageRepository.deleteByProductId(id);
+            productImageRepository.flush();
+            saveImages(product, request);
+        }
         eventPublisher.publishEvent(CatalogCacheInvalidationEvent.product(id));
         return response(product);
     }

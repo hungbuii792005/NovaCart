@@ -9,8 +9,8 @@ import com.ecommerce.cart.repository.CartItemRepository;
 import com.ecommerce.cart.repository.CartRepository;
 import com.ecommerce.email.event.OrderConfirmationEvent;
 import com.ecommerce.messaging.event.OrderCreatedDomainEvent;
+import com.ecommerce.common.cache.CatalogCacheInvalidationEvent;
 import com.ecommerce.common.exception.BusinessException;
-import com.ecommerce.common.exception.ConflictException;
 import com.ecommerce.common.exception.ResourceNotFoundException;
 import com.ecommerce.order.dto.CheckoutRequest;
 import com.ecommerce.order.dto.OrderResponse;
@@ -26,7 +26,6 @@ import com.ecommerce.user.entity.AddressEntity;
 import com.ecommerce.user.entity.UserEntity;
 import com.ecommerce.user.repository.AddressRepository;
 import com.ecommerce.user.repository.UserRepository;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,7 +60,8 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Override
     @Transactional
     public OrderResponse checkout(String email, CheckoutRequest request) {
-        UserEntity user = userRepository.findByEmailIgnoreCase(email)
+        // Share the customer row lock with cart writes, including first cart creation.
+        UserEntity user = userRepository.lockByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("resource.notFound"));
         String checkoutKey = request.idempotencyKey().trim();
         var existing = orderRepository.findByUserIdAndCheckoutKey(user.getId(), checkoutKey);
@@ -72,7 +72,7 @@ public class CheckoutServiceImpl implements CheckoutService {
                 .orElseThrow(() -> new ResourceNotFoundException("address.notFound"));
         CartEntity cart = cartRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new BusinessException("cart.empty"));
-        List<CartItemEntity> cartItems = cartItemRepository.findByCartId(cart.getId());
+        List<CartItemEntity> cartItems = cartItemRepository.findByCartIdOrderByProductIdAsc(cart.getId());
         if (cartItems.isEmpty()) {
             throw new BusinessException("cart.empty");
         }
@@ -89,6 +89,7 @@ public class CheckoutServiceImpl implements CheckoutService {
                 throw new BusinessException("checkout.stockUnavailable");
             }
             subtotal = subtotal.add(product.getPrice().multiply(BigDecimal.valueOf(cartItem.getQuantity())));
+            eventPublisher.publishEvent(CatalogCacheInvalidationEvent.product(product.getId()));
         }
 
         OrderEntity order = new OrderEntity();
@@ -114,11 +115,7 @@ public class CheckoutServiceImpl implements CheckoutService {
             orderItemRepository.save(item);
         }
         cartItemRepository.deleteByCartId(cart.getId());
-        try {
-            orderItemRepository.flush();
-        } catch (DataIntegrityViolationException exception) {
-            throw new ConflictException("checkout.idempotencyConflict");
-        }
+        orderItemRepository.flush();
         OrderResponse orderResponse = response(order);
         eventPublisher.publishEvent(new OrderConfirmationEvent(user.getEmail(), orderResponse));
         eventPublisher.publishEvent(new OrderCreatedDomainEvent(order.getId()));

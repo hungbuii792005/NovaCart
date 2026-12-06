@@ -1,5 +1,19 @@
 # Progress log
 
+## Rà soát danh mục và ảnh catalog — 03/12/2026
+
+- Đã nạp 10 sản phẩm demo vào PostgreSQL local qua [`infra/demo-catalog.sql`](../infra/demo-catalog.sql). Catalog có 16 sản phẩm đang hiển thị, gồm 6 Electronics, 5 Books và 5 Lifestyle. Đã đổi ảnh chính của NovaKeys Mechanical Keyboard, NovaSound Wireless Headphones và NovaLight Desk Lamp.
+- Bộ lọc khách chỉ hiện danh mục `ACTIVE`. Admin chỉnh trạng thái danh mục, thêm, thay hoặc bỏ ảnh bằng URL HTTP(S) hay đường dẫn nội bộ `/products/`. Ảnh hiện tại được giữ khi chỉ sửa thông tin sản phẩm.
+- Tạo 7 ảnh WebP bằng ImageGen tích hợp tại [`frontend/public/products/catalog/`](../frontend/public/products/catalog/). Prompt dùng cảnh chụp studio chân thực, một sản phẩm căn giữa, góc ba phần tư, nền xám lạnh nhạt, bóng mềm, ánh sáng tán xạ và không có logo hoặc chữ. Các chủ thể là bàn phím cơ, tai nghe chụp tai, đèn bàn LED, chuột không dây, hub USB-C, tấm lót bàn nỉ và cốc gốm xanh.
+- Maven regression catalog 12/12, Playwright Chromium 14/14, frontend build và lint exit 0. Lint còn một cảnh báo Fast Refresh. Đã kiểm tra catalog đang phục vụ tại cổng 5173, lọc ba danh mục, phân trang 12/4, tải ảnh thật và trang chi tiết mobile 375 px. Bộ kiểm thử Admin dùng backend QA riêng có bản code mới.
+
+## Debug sau Phase 13 — 20/11/2026
+
+- Đã sửa 16 lỗi tái hiện được qua Chromium và API thật, gồm 2 P0, 5 P1, 7 P2 và 2 P3.
+- Maven 64/64 với tích hợp thật, Playwright Chromium 13/13, frontend build và lint exit 0. Lint còn một warning Fast Refresh.
+- Checkout COD và Admin Dashboard đã chạy trực tiếp trên PostgreSQL QA. Redis, Mailpit và Kafka đã được kiểm tra cả khi hoạt động và khi backend trỏ đến cổng đóng.
+- Kết luận READY FOR DEMO cho luồng đã xác minh. Bước tái hiện, giới hạn và ảnh lưu tại [báo cáo debug](./full-debug-report.md).
+
 ## Phase 13 — Final QA
 
 - Docker Compose config PASS; PostgreSQL, Redis, Kafka KRaft và Mailpit healthy.

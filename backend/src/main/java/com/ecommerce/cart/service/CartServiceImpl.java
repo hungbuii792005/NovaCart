@@ -92,7 +92,7 @@ public class CartServiceImpl implements CartService {
     }
 
     private CartEntity getOrCreateCart(String email) {
-        UserEntity user = userRepository.findByEmailIgnoreCase(email)
+        UserEntity user = userRepository.lockByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("resource.notFound"));
         return cartRepository.findByUserId(user.getId()).orElseGet(() -> {
             CartEntity cart = new CartEntity();

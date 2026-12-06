@@ -1,12 +1,13 @@
 import { apiClient } from './client'; import type { ApiResponse } from './client'
 import type { Address, AdminUser, Cart, Category, Dashboard, Order, Page, Product, User } from '../types'
+export type AuthResult = { accessToken: string; expiresIn: number; user: User }
 const data = async <T>(p: Promise<{ data: ApiResponse<T> }>) => {
   const raw = (await p).data.data as T & { page?: number; number?: number }
   const value = raw
   if (value && typeof value === 'object' && 'page' in value && !('number' in value)) value.number = value.page
   return value as T
 }
-export const authApi = { login: (body: object) => data(apiClient.post('/auth/login', body)), register: (body: object) => data(apiClient.post('/auth/register', body)), me: () => data<User>(apiClient.get('/users/me')) }
+export const authApi = { login: (body: object) => data<AuthResult>(apiClient.post('/auth/login', body)), register: (body: object) => data<AuthResult>(apiClient.post('/auth/register', body)), me: () => data<User>(apiClient.get('/users/me')) }
 export const catalogApi = { categories: () => data<Page<Category>>(apiClient.get('/categories', { params: { page: 0, size: 100 } })), products: (params: object) => data<Page<Product>>(apiClient.get('/products', { params })), product: (id: string) => data<Product>(apiClient.get(`/products/${id}`)) }
 export const addressApi = { list: () => data<Address[]>(apiClient.get('/addresses')), create: (body: object) => data<Address>(apiClient.post('/addresses', body)), update: (id: number, body: object) => data<Address>(apiClient.put(`/addresses/${id}`, body)), remove: (id: number) => apiClient.delete(`/addresses/${id}`) }
 export const cartApi = { get: () => data<Cart>(apiClient.get('/cart')), add: (body: object) => data<Cart>(apiClient.post('/cart/items', body)), update: (id: number, body: object) => data<Cart>(apiClient.put(`/cart/items/${id}`, body)), remove: (id: number) => apiClient.delete(`/cart/items/${id}`), clear: () => apiClient.delete('/cart') }

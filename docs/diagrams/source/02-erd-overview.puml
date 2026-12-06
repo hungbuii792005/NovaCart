@@ -1,0 +1,115 @@
+@startuml
+title ERD rút gọn — Các quan hệ nghiệp vụ
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam monochrome false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #182B3A
+skinparam titleFontSize 22
+skinparam titleFontColor #182B3A
+skinparam ArrowColor #435E73
+skinparam BorderColor #6B8292
+skinparam roundcorner 8
+skinparam packageBackgroundColor #F7FAFC
+skinparam packageBorderColor #8DA2B0
+skinparam rectangleBackgroundColor #F0F5F8
+skinparam rectangleBorderColor #6B8292
+skinparam usecaseBackgroundColor #E9F2F7
+skinparam usecaseBorderColor #6B8292
+skinparam classBackgroundColor #F6F9FB
+skinparam classHeaderBackgroundColor #E1ECF3
+skinparam classBorderColor #6B8292
+skinparam activityBackgroundColor #EDF4F8
+skinparam activityBorderColor #6B8292
+skinparam activityDiamondBackgroundColor #F3F6F8
+skinparam activityDiamondBorderColor #6B8292
+skinparam participantBackgroundColor #E4EFF5
+skinparam participantBorderColor #6B8292
+skinparam databaseBackgroundColor #EAF3F7
+skinparam databaseBorderColor #6B8292
+skinparam noteBackgroundColor #F6F8FB
+skinparam noteBorderColor #9EAEB9
+hide circle
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam nodesep 42
+skinparam ranksep 36
+top to bottom direction
+
+entity users {
+  * id <<PK>>
+  * email <<UQ>>
+}
+
+entity roles {
+  * id <<PK>>
+  * name <<UQ>>
+}
+
+entity user_roles {
+  * user_id <<FK, PK>>
+  * role_id <<FK, PK>>
+}
+
+entity addresses {
+  * id <<PK>>
+  * user_id <<FK>>
+}
+
+entity categories {
+  * id <<PK>>
+  * slug <<UQ>>
+}
+
+entity products {
+  * id <<PK>>
+  * category_id <<FK>>
+  * sku <<UQ>>
+}
+
+entity product_images {
+  * id <<PK>>
+  * product_id <<FK, UQ ghép>>
+}
+
+entity carts {
+  * id <<PK>>
+  * user_id <<FK, UQ>>
+}
+
+entity cart_items {
+  * id <<PK>>
+  * cart_id <<FK, UQ ghép>>
+  * product_id <<FK, UQ ghép>>
+}
+
+entity orders {
+  * id <<PK>>
+  * user_id <<FK, UQ ghép>>
+    checkout_key <<UQ ghép>>
+}
+
+entity order_items {
+  * id <<PK>>
+  * order_id <<FK>>
+    product_id <<FK>>
+}
+
+users ||-left-o{ addresses
+users ||-down-o| carts
+users ||-right-o{ user_roles
+roles ||-left-o{ user_roles
+users ||-down-o{ orders
+carts ||-down-o{ cart_items
+orders ||-down-o{ order_items
+products ||-up-o{ cart_items
+products |o-up-o{ order_items
+categories ||-up-o{ products
+products ||-right-o{ product_images
+legend bottom
+  PK: khóa chính   FK: khóa ngoại   UQ: duy nhất
+  UQ ghép: duy nhất theo cả nhóm cột cùng bảng
+  *: NOT NULL   TIMESTAMP: không có múi giờ
+endlegend
+@enduml

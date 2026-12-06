@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface CartItemRepository extends JpaRepository<CartItemEntity, Long> {
     List<CartItemEntity> findByCartId(Long cartId);
+    List<CartItemEntity> findByCartIdOrderByProductIdAsc(Long cartId);
 
     Optional<CartItemEntity> findByCartIdAndProductId(Long cartId, Long productId);
 

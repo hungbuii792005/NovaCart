@@ -1,0 +1,69 @@
+@startuml
+title Sơ đồ tuần tự gửi email xác nhận đơn hàng
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam monochrome false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #182B3A
+skinparam titleFontSize 22
+skinparam titleFontColor #182B3A
+skinparam ArrowColor #435E73
+skinparam BorderColor #6B8292
+skinparam roundcorner 8
+skinparam packageBackgroundColor #F7FAFC
+skinparam packageBorderColor #8DA2B0
+skinparam rectangleBackgroundColor #F0F5F8
+skinparam rectangleBorderColor #6B8292
+skinparam usecaseBackgroundColor #E9F2F7
+skinparam usecaseBorderColor #6B8292
+skinparam classBackgroundColor #F6F9FB
+skinparam classHeaderBackgroundColor #E1ECF3
+skinparam classBorderColor #6B8292
+skinparam activityBackgroundColor #EDF4F8
+skinparam activityBorderColor #6B8292
+skinparam activityDiamondBackgroundColor #F3F6F8
+skinparam activityDiamondBorderColor #6B8292
+skinparam participantBackgroundColor #E4EFF5
+skinparam participantBorderColor #6B8292
+skinparam databaseBackgroundColor #EAF3F7
+skinparam databaseBorderColor #6B8292
+skinparam noteBackgroundColor #F6F8FB
+skinparam noteBorderColor #9EAEB9
+
+autonumber
+hide footbox
+skinparam maxMessageSize 155
+participant "Checkout\nServiceImpl" as S
+database "PostgreSQL" as P
+participant "OrderEmail\nListener" as L
+participant "Email\nServiceImpl" as E
+participant "Spring Mail\nSMTP client" as M
+participant "Mailpit\n(dev/test)" as I
+
+S -> P : Lưu đơn, dòng hàng và tồn kho
+alt Checkout bị rollback
+  S -> P : ROLLBACK
+  note over S,L : Không chạy AFTER_COMMIT, không gửi email
+else Checkout thành công
+  S -> S : Phát OrderConfirmationEvent\ntrong transaction
+  S -> P : COMMIT
+  P --> S : Đơn đã lưu
+  S ->> L : AFTER_COMMIT → executor (@Async)
+  L -> E : sendOrderConfirmation(event)
+  alt EMAIL_ENABLED=false
+    E -> E : Kết thúc, ghi debug
+  else Email bật
+    E -> E : Thymeleaf render HTML\nTạo MIME message
+    E -> M : JavaMailSender.send(message)
+    M -> I : Gửi SMTP localhost:1025
+    alt SMTP nhận thư
+      I --> M : Chấp nhận thư thử nghiệm
+      note right of I : Xem HTML tại localhost:8025
+    else SMTP thất bại
+      M --> E : Exception / timeout
+      E -> E : Ghi warning; đơn đã commit vẫn tồn tại
+    end
+  end
+end
+@enduml

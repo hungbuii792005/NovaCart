@@ -187,6 +187,12 @@ Pagination response:
 
 Invalid sort trả `422 BUSINESS_ERROR`; anonymous write trả `401 UNAUTHORIZED`; CUSTOMER write trả `403 FORBIDDEN`. Category đang có product trả `409 CONFLICT` và không bị xóa.
 
+GET chi tiết sản phẩm công khai trả `404 RESOURCE_NOT_FOUND` cho sản phẩm `INACTIVE`. ADMIN vẫn truy vấn sản phẩm này qua `GET /api/v1/admin/products`.
+
+Trong PUT sản phẩm, bỏ trường `images` hoặc gửi `null` để giữ nguyên ảnh hiện tại. Gửi mảng ảnh để thay thế, hoặc `[]` để xóa toàn bộ. Mỗi `imageUrl` nhận URL HTTP(S) hoặc đường dẫn nội bộ trong `/products/`. Ví dụ `{ "imageUrl": "/products/catalog/desk-lamp.webp", "altText": "Đèn bàn LED", "sortOrder": 0 }`. Đường dẫn ngoài hai định dạng này trả `400 VALIDATION_ERROR`.
+
+Bộ lọc catalog trên website chỉ đưa vào danh mục `ACTIVE`. Trang Admin vẫn hiển thị cả hai trạng thái và cập nhật qua `PUT /api/v1/categories/{id}`.
+
 ## Product Search/Filter Phase 6
 
 Mở rộng endpoint hiện có:
@@ -233,6 +239,8 @@ Request:
 }
 ```
 
+Gửi lại cùng `idempotencyKey` cho khách hàng đã checkout thành công trả lại cùng đơn (HTTP 201). Nếu hai yêu cầu dùng key khác nhau cùng checkout một giỏ, yêu cầu sau nhận HTTP 422 khi giỏ đã được xử lý.
+
 Response order snapshot:
 
 ```json
@@ -273,4 +281,6 @@ DELETE /api/v1/addresses/{id}
 ```
 
 Request tạo/cập nhật: `{ "label": "Nhà", "recipient": "Nguyen Van A", "phone": "0900000000", "addressLine": "...", "defaultAddress": true }`.
+
+`phone` có từ 7 đến 15 chữ số, cho phép dấu cộng đầu số, khoảng trắng, ngoặc, dấu chấm và gạch nối. Số điện thoại sai định dạng trả `400 VALIDATION_ERROR` với chi tiết tại `data.phone`.
 Frontend tích hợp auth, catalog/search/filter, cart, address, checkout và order bằng Axios qua Vite proxy `/api`; không dùng mock API.
